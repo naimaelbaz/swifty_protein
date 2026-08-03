@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "50523671032",
+    "project_id": "swiftyprotein-256c2",
+    "storage_bucket": "swiftyprotein-256c2.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:50523671032:android:73df5e30310bb6074b2e0d",
+        "android_client_info": {
+          "package_name": "com.example.swifty_protain"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCmhcBJK6N-GGLI_n1XUcKdu-sQMUpBPyo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
