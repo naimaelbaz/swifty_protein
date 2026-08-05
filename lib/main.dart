@@ -6,7 +6,7 @@ import 'services/cif_parser.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   // await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-  fetchAndParseLigand('HIS');
+  fetchAndParseLigand('HEL');
   runApp(const MyApp());
 }
 
