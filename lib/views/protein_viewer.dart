@@ -1,73 +1,19 @@
-// import 'package:flutter/foundation.dart';
-// import 'package:flutter/material.dart';
-// import 'package:webview_flutter/webview_flutter.dart';
-
-// // Imports required for Flutter Web iframe handling
-// import 'dart:ui_web' as ui;
-// import 'package:web/web.dart' as web;
-
-// class ProteinViewer extends StatefulWidget {
-//   const ProteinViewer({super.key});
-
-//   @override
-//   State<ProteinViewer> createState() => _ProteinViewerState();
-// }
-
-// class _ProteinViewerState extends State<ProteinViewer> {
-//   WebViewController? _mobileController;
-
-//   @override
-//   void initState() {
-//     super.initState();
-
-//     if (kIsWeb) {
-//       // Register an HTML iframe for Web/Chrome targets
-//       ui.platformViewRegistry.registerViewFactory(
-//         '3dmol-iframe',
-//         (int viewId) {
-//           final iframe = web.HTMLIFrameElement()
-//             ..src = 'assets/assets/viewer.html' // Flutter Web assets path
-//             ..style.border = 'none'
-//             ..style.width = '100%'
-//             ..style.height = '100%';
-//           return iframe;
-//         },
-//       );
-//     } else {
-//       // Initialize webview_flutter for Android / iOS mobile platforms
-//       _mobileController = WebViewController()
-//         ..setJavaScriptMode(JavaScriptMode.unrestricted)
-//         ..loadFlutterAsset("assets/viewer.html");
-//     }
-//   }
-
-//   @override
-//   Widget build(BuildContext context) {
-//     return Scaffold(
-//       appBar: AppBar(
-//         title: const Text('Protein Viewer'),
-//       ),
-//       body: kIsWeb
-//           ? const HtmlElementView(viewType: '3dmol-iframe')
-//           : WebViewWidget(controller: _mobileController!),
-//     );
-//   }
-// }
-
+import 'dart:async';
+import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
 import 'package:webview_flutter/webview_flutter.dart';
 
-// Web imports
-import 'dart:js_interop';
-import 'dart:ui_web' as ui;
-import 'package:web/web.dart' as web;
+// Imports required for Flutter Web IFrame support
+import 'dart:ui_web' as ui_web;
+import 'dart:html' as html;
+
+import '../models/ligand.dart';
+import '../services/cif_parser.dart';
 
 class ProteinViewer extends StatefulWidget {
-  final String ligandId; // e.g., "HEM" or "ATP"
-
-  const ProteinViewer({super.key, this.ligandId = "HEM"});
+  final String ligandId;
+  const ProteinViewer({super.key, required this.ligandId});
 
   @override
   State<ProteinViewer> createState() => _ProteinViewerState();
@@ -75,102 +21,113 @@ class ProteinViewer extends StatefulWidget {
 
 class _ProteinViewerState extends State<ProteinViewer> {
   WebViewController? _mobileController;
-  web.HTMLIFrameElement? _webIframe;
+  late final String _viewType;
   bool _isLoading = true;
   String? _errorMessage;
 
   @override
   void initState() {
     super.initState();
-    _fetchAndRenderLigand();
-  }
+    _viewType = 'iframe-3dmol-${widget.ligandId}';
 
-  Future<void> _fetchAndRenderLigand() async {
-    try {
-      // 1. Use direct 'view' endpoint to avoid HTTP redirects
-      final url = Uri.parse(
-          'https://files.rcsb.org/ligands/view/${widget.ligandId.toUpperCase()}.cif');
-
-      final response = await http.get(url);
-
-      if (response.statusCode != 200) {
-        throw Exception(
-            "Ligand ${widget.ligandId} not found (HTTP ${response.statusCode})");
-      }
-
-      final cifData = response.body;
-
-      // Validate that we received CIF text and not an HTML response page
-      if (cifData.trim().startsWith('<!DOCTYPE') ||
-          cifData.trim().startsWith('<html')) {
-        throw Exception("Invalid CIF response received from RCSB.");
-      }
-
-      // 2. Platform-specific rendering
-      if (kIsWeb) {
-        ui.platformViewRegistry.registerViewFactory(
-          '3dmol-iframe',
-          (int viewId) {
-            _webIframe = web.HTMLIFrameElement()
-              ..src = 'assets/assets/viewer.html'
-              ..style.border = 'none'
-              ..style.width = '100%'
-              ..style.height = '100%';
-
-            // Send raw cifData once iframe loads
-            _webIframe?.onLoad.listen((_) {
-              _injectCifToWeb(_webIframe!, cifData);
-            });
-
-            return _webIframe!;
-          },
-        );
-      } else {
-        _mobileController = WebViewController()
-          ..setJavaScriptMode(JavaScriptMode.unrestricted)
-          ..setNavigationDelegate(
-            NavigationDelegate(
-              onPageFinished: (_) {
-                _mobileController?.runJavaScript(
-                  'window.renderCifData(${_escapeJsString(cifData)});',
-                );
-              },
-            ),
-          )
-          ..loadFlutterAsset("assets/viewer.html");
-      }
-
-      setState(() => _isLoading = false);
-    } catch (e) {
-      setState(() {
-        _errorMessage = e.toString();
-        _isLoading = false;
-      });
+    if (kIsWeb) {
+      _initWebIFrame();
+    } else {
+      _initMobileWebView();
     }
   }
 
-  void _injectCifToWeb(web.HTMLIFrameElement iframe, String cifData) {
-    // Send raw CIF text string directly
-    iframe.contentWindow?.postMessage(cifData.toJS, '*'.toJS);
+  // --- WEB INITIALIZATION ---
+  void _initWebIFrame() {
+    // Register the IFrame element for Chrome/Web platform
+    ui_web.platformViewRegistry.registerViewFactory(_viewType, (int viewId) {
+      final iframe = html.IFrameElement()
+        ..style.width = '100%'
+        ..style.height = '100%'
+        ..style.border = 'none'
+        ..src = 'assets/assets/viewer.html';
+
+      iframe.onLoad.listen((_) async {
+        await _fetchAndSendLigandWeb(iframe);
+      });
+
+      return iframe;
+    });
+
+    setState(() => _isLoading = false);
   }
 
-  String _escapeJsString(String text) {
-    return '`' + text.replaceAll('`', '\\`').replaceAll(r'$', r'\$') + '`';
+  Future<void> _fetchAndSendLigandWeb(html.IFrameElement iframe) async {
+    try {
+      final Ligand ligand = await CifParser.parse(widget.ligandId);
+      
+      // Send message to IFrame window on Web
+      iframe.contentWindow?.postMessage(ligand.toRawJson(), '*');
+
+      if (mounted) setState(() => _isLoading = false);
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+          _errorMessage = 'Failed to load ligand ${widget.ligandId}';
+        });
+      }
+    }
+  }
+
+  // --- MOBILE INITIALIZATION ---
+  void _initMobileWebView() {
+    _mobileController = WebViewController()
+      ..setJavaScriptMode(JavaScriptMode.unrestricted)
+      ..loadFlutterAsset('assets/viewer.html')
+      ..setOnConsoleMessage((message) => debugPrint('JS Console: ${message.message}'))
+      ..setNavigationDelegate(
+        NavigationDelegate(
+          onPageFinished: (_) => _fetchAndSendLigandMobile(),
+        ),
+      );
+  }
+
+  Future<void> _fetchAndSendLigandMobile() async {
+    try {
+      final Ligand ligand = await CifParser.parse(widget.ligandId);
+      final String safeJsonString = jsonEncode(ligand.toRawJson());
+      
+      await _mobileController?.runJavaScript('window.renderLigand($safeJsonString);');
+
+      if (mounted) setState(() => _isLoading = false);
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+          _errorMessage = 'Failed to load ligand ${widget.ligandId}';
+        });
+      }
+    }
   }
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text('Ligand: ${widget.ligandId}')),
-      body: _isLoading
-          ? const Center(child: CircularProgressIndicator())
-          : _errorMessage != null
-              ? Center(
-                  child: Text(_errorMessage!,
-                      style: const TextStyle(color: Colors.red)))
-              : kIsWeb
-                  ? const HtmlElementView(viewType: '3dmol-iframe')
-                  : WebViewWidget(controller: _mobileController!),
-    );
-  }
+Widget build(BuildContext context) {
+  return Scaffold(
+    body: Stack(
+      children: [
+        // Ensure webview fills the full available screen area
+        Positioned.fill(
+          child: kIsWeb
+              ? HtmlElementView(viewType: _viewType)
+              : WebViewWidget(controller: _mobileController!),
+        ),
+        if (_isLoading)
+          const Center(child: CircularProgressIndicator()),
+        if (_errorMessage != null)
+          Center(
+            child: Text(
+              _errorMessage!,
+              style: const TextStyle(color: Colors.red, fontSize: 16),
+            ),
+          ),
+      ],
+    ),
+  );
+}
 }

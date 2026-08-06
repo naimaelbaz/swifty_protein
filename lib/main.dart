@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
+import 'views/protein_viewer.dart';
 // import 'package:firebase_core/firebase_core.dart';
-import 'package:swifty_protain/views/protein_viewer.dart';
 // import 'firebase_options.dart';
 
-void main() async {
-  // WidgetsFlutterBinding.ensureInitialized();
+void main() {
+  WidgetsFlutterBinding.ensureInitialized();
   // await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   runApp(const MyApp());
 }
@@ -17,11 +17,8 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       title: 'Swifty Protein',
       debugShowCheckedModeBanner: false,
-      home: Scaffold(
-        body: Center(
-          child: ProteinViewer(),
-        )
-      ),
+      theme: ThemeData.dark(),
+      home: const ProteinViewer(ligandId: '001'),
     );
   }
 }
