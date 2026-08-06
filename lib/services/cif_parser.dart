@@ -47,17 +47,22 @@ Future<Ligand> fetchAndParseLigand(String ligandId) async {
 }
 
 String extractLigandName(List<String> lines, String ligandId) {
-  for (var line in lines) {
-   if (line.startsWith('_chem_comp.name') && line.contains(ligandId)) {
-      var parts = line.split(RegExp(r'\s+'));
-      if (parts.length > 1) {
-        print('Extracted ligand name: ${parts[1]}');
-        return parts[1];
+  for (int i = 0; i < lines.length; i++) {
+    if (lines[i].trim().startsWith('_chem_comp.name')) {
+      var rest = lines[i].trim().substring('_chem_comp.name'.length).trim();
+      if (rest.isEmpty && i + 1 < lines.length) {
+        rest = lines[i + 1].trim();
+        if (rest.startsWith(';')) rest = rest.substring(1);
+      }
+      rest = rest.replaceAll('"', '').replaceAll(';', '').trim();
+      if (rest.isNotEmpty && rest != '?') {
+        return rest;
       }
     }
   }
-  return ligandId; // Fallback to ligandId if name not found
+  return ligandId;
 }
+
 
 (List<Atom>, int) createAtoms(List<String> lines) {
   int startIndex = 0;
@@ -75,7 +80,6 @@ String extractLigandName(List<String> lines, String ligandId) {
     j++;
   }
   List<Atom> atoms = [];
-  Map<String, String> tokens = {};
   while (j < lines.length){ 
     if (lines[j].startsWith('#')) break;
     if (lines[j].trim().isEmpty) {
@@ -83,6 +87,8 @@ String extractLigandName(List<String> lines, String ligandId) {
       continue;
     }
     List<String> line = lines[j].trim().split(RegExp(r'\s+'));
+    
+    Map<String, String> tokens = {};
     for (int i = 0; i < columns.length; i++) {
       tokens[columns[i]] = line[i];
     }
@@ -121,14 +127,15 @@ List<Bond> createBonds(List<String> lines, int index) {
     j++;
   }
   List<Bond> bonds = [];
-  Map<String, String> tokens = {};
   while (j < lines.length){ 
     if (lines[j].startsWith('#')) break;
     if (lines[j].trim().isEmpty) {
       j++;
       continue;
     }
+    Map<String, String> tokens = {};
     List<String> line = lines[j].trim().split(RegExp(r'\s+'));
+    if (line.length < columns.length) { j++; continue; }
     for (int i = 0; i < columns.length; i++) {
       tokens[columns[i]] = line[i];
     }
