@@ -1,13 +1,6 @@
-import 'dart:async';
-import 'dart:convert';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:webview_flutter/webview_flutter.dart';
-
-// Imports required for Flutter Web IFrame support
-import 'dart:ui_web' as ui_web;
-import 'dart:html' as html;
-
 import '../models/ligand.dart';
 import '../services/cif_parser.dart';
 
@@ -20,114 +13,106 @@ class ProteinViewer extends StatefulWidget {
 }
 
 class _ProteinViewerState extends State<ProteinViewer> {
-  WebViewController? _mobileController;
-  late final String _viewType;
-  bool _isLoading = true;
-  String? _errorMessage;
+  late final WebViewController _controller;
+  bool _loading = true;
+  String? _error;
 
   @override
   void initState() {
     super.initState();
-    _viewType = 'iframe-3dmol-${widget.ligandId}';
-
-    if (kIsWeb) {
-      _initWebIFrame();
-    } else {
-      _initMobileWebView();
-    }
-  }
-
-  // --- WEB INITIALIZATION ---
-  void _initWebIFrame() {
-    // Register the IFrame element for Chrome/Web platform
-    ui_web.platformViewRegistry.registerViewFactory(_viewType, (int viewId) {
-      final iframe = html.IFrameElement()
-        ..style.width = '100%'
-        ..style.height = '100%'
-        ..style.border = 'none'
-        ..src = 'assets/assets/viewer.html';
-
-      iframe.onLoad.listen((_) async {
-        await _fetchAndSendLigandWeb(iframe);
-      });
-
-      return iframe;
-    });
-
-    setState(() => _isLoading = false);
-  }
-
-  Future<void> _fetchAndSendLigandWeb(html.IFrameElement iframe) async {
-    try {
-      final Ligand ligand = await CifParser.parse(widget.ligandId);
-      
-      // Send message to IFrame window on Web
-      iframe.contentWindow?.postMessage(ligand.toRawJson(), '*');
-
-      if (mounted) setState(() => _isLoading = false);
-    } catch (e) {
-      if (mounted) {
-        setState(() {
-          _isLoading = false;
-          _errorMessage = 'Failed to load ligand ${widget.ligandId}';
-        });
-      }
-    }
-  }
-
-  // --- MOBILE INITIALIZATION ---
-  void _initMobileWebView() {
-    _mobileController = WebViewController()
+    _controller = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
-      ..loadFlutterAsset('assets/viewer.html')
-      ..setOnConsoleMessage((message) => debugPrint('JS Console: ${message.message}'))
+      ..setBackgroundColor(const Color(0xFF121212))
+      ..enableZoom(false)
       ..setNavigationDelegate(
         NavigationDelegate(
-          onPageFinished: (_) => _fetchAndSendLigandMobile(),
+          onPageFinished: (_) => Future.delayed(const Duration(milliseconds: 500), _loadLigand),
+          onWebResourceError: (e) => setState(() {
+            _error = 'WebView error';
+            _loading = false;
+          }),
         ),
       );
+    _loadViewer();
   }
 
-  Future<void> _fetchAndSendLigandMobile() async {
+  Future<void> _loadViewer() async {
     try {
-      final Ligand ligand = await CifParser.parse(widget.ligandId);
-      final String safeJsonString = jsonEncode(ligand.toRawJson());
-      
-      await _mobileController?.runJavaScript('window.renderLigand($safeJsonString);');
-
-      if (mounted) setState(() => _isLoading = false);
+      final html = await rootBundle.loadString('assets/viewer.html');
+      await _controller.loadHtmlString(html);
     } catch (e) {
-      if (mounted) {
-        setState(() {
-          _isLoading = false;
-          _errorMessage = 'Failed to load ligand ${widget.ligandId}';
-        });
-      }
+      setState(() {
+        _error = 'Failed to load viewer';
+        _loading = false;
+      });
+    }
+  }
+
+  Future<void> _loadLigand() async {
+    try {
+      final ligand = await CifParser.parse(widget.ligandId);
+      await _controller.runJavaScript('''
+        window.renderLigand(${ligand.toRawJson()});
+      ''');
+      if (mounted) setState(() => _loading = false);
+    } catch (e) {
+      setState(() {
+        _error = 'Failed to load ligand';
+        _loading = false;
+      });
     }
   }
 
   @override
-Widget build(BuildContext context) {
-  return Scaffold(
-    body: Stack(
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.black,
+      body: Stack(
+        children: [
+          WebViewWidget(controller: _controller),
+          if (_loading) _buildLoading(),
+          if (_error != null) _buildError(),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildLoading() => const Center(
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
       children: [
-        // Ensure webview fills the full available screen area
-        Positioned.fill(
-          child: kIsWeb
-              ? HtmlElementView(viewType: _viewType)
-              : WebViewWidget(controller: _mobileController!),
-        ),
-        if (_isLoading)
-          const Center(child: CircularProgressIndicator()),
-        if (_errorMessage != null)
-          Center(
-            child: Text(
-              _errorMessage!,
-              style: const TextStyle(color: Colors.red, fontSize: 16),
-            ),
-          ),
+        CircularProgressIndicator(color: Colors.blue),
+        SizedBox(height: 16),
+        Text('Loading molecule...', style: TextStyle(color: Colors.white70)),
       ],
     ),
   );
-}
+
+  Widget _buildError() => Center(
+    child: Container(
+      padding: const EdgeInsets.all(20),
+      margin: const EdgeInsets.all(32),
+      decoration: BoxDecoration(
+        color: Colors.red.shade900,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.error_outline, color: Colors.red, size: 48),
+          const SizedBox(height: 12),
+          Text(_error!, textAlign: TextAlign.center,
+            style: const TextStyle(color: Colors.white, fontSize: 14)),
+          const SizedBox(height: 16),
+          ElevatedButton(
+            onPressed: () {
+              setState(() { _error = null; _loading = true; });
+              _loadViewer();
+            },
+            child: const Text('Retry'),
+          ),
+        ],
+      ),
+    ),
+  );
 }
