@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:webview_flutter/webview_flutter.dart';
-import '../models/ligand.dart';
 import '../services/cif_parser.dart';
 
 class ProteinViewer extends StatefulWidget {
