@@ -1,120 +1,144 @@
-<!DOCTYPE html>
+<!doctype html>
 <html>
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <style>
-    * { margin: 0; padding: 0; }
-    html, body {
-      width: 100%;
-      height: 100%;
-      background: #121212;
-      overflow: hidden;
-    }
-    #container {
-      width: 100vw;
-      height: 100vh;
-    }
-  </style>
-</head>
-<body>
-  <div id="container"></div>
-
-  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-  <script src="https://3Dmol.org/build/3Dmol-min.js"></script>
-  
-  <script>
-    let viewer;
-
-    function initViewer() {
-      if (viewer) return true;
-      try {
-        viewer = $3Dmol.createViewer(document.getElementById('container'), {
-          backgroundColor: '#121212',
-          antialias: true
-        });
-        return true;
-      } catch (e) {
-        console.error('Viewer init error:', e);
-        return false;
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
       }
-    }
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        background: #060B18;
+        overflow: hidden;
+      }
+      #container {
+        width: 100vw;
+        height: 100vh;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="container"></div>
 
-    window.renderLigand = function(data) {
-      try {
-        const ligand = typeof data === 'string' ? JSON.parse(data) : data;
-        if (!ligand?.atoms?.length) return;
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://3Dmol.org/build/3Dmol-min.js"></script>
 
-        if (!initViewer()) return;
-        viewer.clear();
+    <script>
+      let viewer;
 
-        const model = viewer.addModel();
-        const atomMap = {};
-        const atoms = [];
-
-        ligand.atoms.forEach((a, i) => {
-          const atom = {
-            atom: a.id || 'C' + i,
-            elem: (a.element || 'C').toUpperCase(),
-            x: parseFloat(a.x) || 0,
-            y: parseFloat(a.y) || 0,
-            z: parseFloat(a.z) || 0,
-            bonds: [],
-            bondOrder: []
-          };
-          atomMap[atom.atom] = atom;
-          atoms.push(atom);
-        });
-
-        if (ligand.bonds) {
-          ligand.bonds.forEach(b => {
-            const a1 = atomMap[b.atom1];
-            const a2 = atomMap[b.atom2];
-            if (a1 && a2) {
-              const i1 = atoms.indexOf(a1);
-              const i2 = atoms.indexOf(a2);
-              if (i1 > -1 && i2 > -1) {
-                a1.bonds.push(i2);
-                a1.bondOrder.push(parseInt(b.order) || 1);
-                a2.bonds.push(i1);
-                a2.bondOrder.push(parseInt(b.order) || 1);
-              }
-            }
+      function initViewer() {
+        if (viewer) return true;
+        try {
+          viewer = $3Dmol.createViewer(document.getElementById("container"), {
+            backgroundColor: "#060B18",
+            antialias: true,
           });
+          return true;
+        } catch (e) {
+          console.error("Viewer init error:", e);
+          return false;
         }
+      }
 
-        model.addAtoms(atoms);
+      window.renderLigand = function (data) {
+        try {
+          const ligand = typeof data === "string" ? JSON.parse(data) : data;
+          if (!ligand?.atoms?.length) return;
 
-        const colors = {
-          'C': '#888', 'N': '#3050f8', 'O': '#ff0d0d',
-          'H': '#fff', 'S': '#ffff30', 'P': '#ff8000'
-        };
+          if (!initViewer()) return;
+          viewer.clear();
 
-        atoms.forEach(atom => {
-          viewer.setStyle({atom: atom.atom}, {
-            sphere: { color: colors[atom.elem] || '#4a9eff', scale: 0.3 },
-            stick: { color: colors[atom.elem] || '#4a9eff', radius: 0.1 }
+          const model = viewer.addModel();
+          const atomMap = {};
+          const atoms = [];
+
+          ligand.atoms.forEach((a, i) => {
+            const atom = {
+              atom: a.id || "C" + i,
+              elem: (a.element || "C").toUpperCase(),
+              x: parseFloat(a.x) || 0,
+              y: parseFloat(a.y) || 0,
+              z: parseFloat(a.z) || 0,
+              bonds: [],
+              bondOrder: [],
+            };
+            atomMap[atom.atom] = atom;
+            atoms.push(atom);
           });
-        });
 
-        viewer.zoomTo();
+          if (ligand.bonds) {
+            ligand.bonds.forEach((b) => {
+              const a1 = atomMap[b.atom1];
+              const a2 = atomMap[b.atom2];
+              if (a1 && a2) {
+                const i1 = atoms.indexOf(a1);
+                const i2 = atoms.indexOf(a2);
+                if (i1 > -1 && i2 > -1) {
+                  a1.bonds.push(i2);
+                  a1.bondOrder.push(parseInt(b.order) || 1);
+                  a2.bonds.push(i1);
+                  a2.bondOrder.push(parseInt(b.order) || 1);
+                }
+              }
+            });
+          }
+
+          model.addAtoms(atoms);
+
+          window.cpkColors = {
+            prop: "elem",
+            map: { C: 0x333333 },
+          };
+
+          window.setRenderStyle("ballStick");
+
+          viewer.zoomTo();
+          viewer.render();
+        } catch (e) {
+          console.error("Render error:", e);
+        }
+      };
+
+      window.setRenderStyle = function(styleName) {
+        if (!viewer) return;
+        const style = getStyle(styleName);
+        viewer.setStyle(style);
         viewer.render();
+      };
 
-      } catch (e) {
-        console.error('Render error:', e);
+      function getStyle(styleName) {
+        const style = {
+          sphere: {sphere: { colorscheme: window.cpkColors, scale: 0.4 }},
+          stick: {stick: { colorscheme: window.cpkColors, radius: 0.1 }},
+          line: {line: { colorscheme: window.cpkColors }},
+          ballStick: {
+            sphere: { colorscheme: window.cpkColors, scale: 0.3 },
+            stick: { colorscheme: window.cpkColors, radius: 0.1 },
+          },
+        };
+        return style[styleName] || style.sphere;
       }
-    };
 
-    window.addEventListener('load', () => {
-      initViewer();
-      if (window.__LIGAND_DATA__) {
-        setTimeout(() => window.renderLigand(window.__LIGAND_DATA__), 300);
-      }
-    });
+      window.addEventListener("load", () => {
+        initViewer();
+        if (window.__LIGAND_DATA__) {
+          setTimeout(() => window.renderLigand(window.__LIGAND_DATA__), 300);
+        }
+      });
 
-    window.addEventListener('resize', () => {
-      if (viewer) { viewer.resize(); viewer.render(); }
-    });
-  </script>
-</body>
+      window.addEventListener("resize", () => {
+        if (viewer) {
+          viewer.resize();
+          viewer.render();
+        }
+      });
+    </script>
+  </body>
 </html>

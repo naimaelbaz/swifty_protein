@@ -16,6 +16,15 @@ class _ProteinViewerState extends State<ProteinViewer> {
   bool _loading = true;
   String? _error;
 
+  String _selectedStyle = 'ballStick';
+
+  final Map<String, String> _styles = const {
+    'ballStick': 'Ball·Stick',
+    'sphere': 'Space-Fill',
+    'line': 'Wireframe',
+    'stick': 'Stick',
+  };
+
   @override
   void initState() {
     super.initState();
@@ -25,7 +34,8 @@ class _ProteinViewerState extends State<ProteinViewer> {
       ..enableZoom(false)
       ..setNavigationDelegate(
         NavigationDelegate(
-          onPageFinished: (_) => Future.delayed(const Duration(milliseconds: 500), _loadLigand),
+          onPageFinished: (_) =>
+              Future.delayed(const Duration(milliseconds: 500), _loadLigand),
           onWebResourceError: (e) => setState(() {
             _error = 'WebView error';
             _loading = false;
@@ -62,56 +72,121 @@ class _ProteinViewerState extends State<ProteinViewer> {
     }
   }
 
+  void _onStyleSelected(String styleKey) {
+    setState(() => _selectedStyle = styleKey);
+    _controller.runJavaScript("window.setRenderStyle('$styleKey')");
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.black,
+      backgroundColor: const Color(0xFF121212),
       body: Stack(
         children: [
           WebViewWidget(controller: _controller),
           if (_loading) _buildLoading(),
           if (_error != null) _buildError(),
+
+          // Bottom Segmented Controller
+          Positioned(
+            left: 16,
+            bottom: 24,
+            child: SafeArea(
+              child: Container(
+                padding: const EdgeInsets.all(4),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF121620),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: Colors.white.withOpacity(0.08)),
+                ),
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: _styles.entries.map((entry) {
+                      final isSelected = _selectedStyle == entry.key;
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 2),
+                        child: GestureDetector(
+                          onTap: () => _onStyleSelected(entry.key),
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 200),
+                            curve: Curves.easeInOut,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 10,
+                            ),
+                            decoration: BoxDecoration(
+                              color: isSelected
+                                  ? const Color(0xFF16B294)
+                                  : Colors.transparent,
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Text(
+                              entry.value,
+                              style: TextStyle(
+                                color: isSelected
+                                    ? Colors.white
+                                    : const Color(0xFF8A94A6),
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        ),
+                      );
+                    }).toList(),
+                  ),
+                ),
+              ),
+            ),
+          ),
         ],
       ),
     );
   }
 
   Widget _buildLoading() => const Center(
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        CircularProgressIndicator(color: Colors.blue),
-        SizedBox(height: 16),
-        Text('Loading molecule...', style: TextStyle(color: Colors.white70)),
-      ],
-    ),
-  );
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            CircularProgressIndicator(color: Colors.blue),
+            SizedBox(height: 16),
+            Text('Loading molecule...',
+                style: TextStyle(color: Colors.white70)),
+          ],
+        ),
+      );
 
   Widget _buildError() => Center(
-    child: Container(
-      padding: const EdgeInsets.all(20),
-      margin: const EdgeInsets.all(32),
-      decoration: BoxDecoration(
-        color: Colors.red.shade900,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(Icons.error_outline, color: Colors.red, size: 48),
-          const SizedBox(height: 12),
-          Text(_error!, textAlign: TextAlign.center,
-            style: const TextStyle(color: Colors.white, fontSize: 14)),
-          const SizedBox(height: 16),
-          ElevatedButton(
-            onPressed: () {
-              setState(() { _error = null; _loading = true; });
-              _loadViewer();
-            },
-            child: const Text('Retry'),
+        child: Container(
+          padding: const EdgeInsets.all(20),
+          margin: const EdgeInsets.all(32),
+          decoration: BoxDecoration(
+            color: Colors.red.shade900,
+            borderRadius: BorderRadius.circular(12),
           ),
-        ],
-      ),
-    ),
-  );
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.error_outline, color: Colors.red, size: 48),
+              const SizedBox(height: 12),
+              Text(_error!,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: Colors.white, fontSize: 14)),
+              const SizedBox(height: 16),
+              ElevatedButton(
+                onPressed: () {
+                  setState(() {
+                    _error = null;
+                    _loading = true;
+                  });
+                  _loadViewer();
+                },
+                child: const Text('Retry'),
+              ),
+            ],
+          ),
+        ),
+      );
 }
