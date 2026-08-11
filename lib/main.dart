@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
-import 'views/protein_viewer.dart';
-// import 'package:firebase_core/firebase_core.dart';
-// import 'firebase_options.dart';
+// import 'views/protein_viewer.dart';
+import 'views/login_screen.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'firebase_options.dart';
 
-void main() {
+void main() async{
   WidgetsFlutterBinding.ensureInitialized();
-  // await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   runApp(const MyApp());
 }
 
@@ -18,7 +19,8 @@ class MyApp extends StatelessWidget {
       title: 'Swifty Protein',
       debugShowCheckedModeBanner: false,
       theme: ThemeData.dark(),
-      home: const ProteinViewer(ligandId: '001'),
+      // home: const ProteinViewer(ligandId: '001'),
+      home: const LoginScreen(),
     );
   }
 }

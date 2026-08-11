@@ -12,7 +12,6 @@ class CifFetchException implements Exception {
 }
 
 class CifParser {
-  /// Fetches raw CIF data from RCSB and parses it into a Ligand model
   static Future<Ligand> parse(String ligandId) async {
     final response = await http.get(
       Uri.parse('https://files.rcsb.org/ligands/view/${ligandId.toUpperCase()}.cif'),
@@ -52,7 +51,6 @@ class CifParser {
     return ligandId;
   }
 
-  // Tokenize CIF line respecting double/single quotes
   static List<String> _tokenize(String line) {
     final RegExp regex = RegExp(r'''[^\s"']+|"[^"]*"|'[^']*'|'[^']*''');
     return regex.allMatches(line).map((m) => m.group(0)!).toList();
@@ -82,7 +80,7 @@ class CifParser {
     while (j < lines.length) {
       String lineStr = lines[j].trim();
       if (lineStr.isEmpty || lineStr.startsWith('#')) {
-        if (lineStr.startsWith('#') && atoms.isNotEmpty) break; // End of section
+        if (lineStr.startsWith('#') && atoms.isNotEmpty) break;
         j++;
         continue;
       }
