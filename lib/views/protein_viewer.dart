@@ -3,6 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import '../services/cif_parser.dart';
 
+import 'package:google_fonts/google_fonts.dart';
+
 class ProteinViewer extends StatefulWidget {
   final String ligandId;
   const ProteinViewer({super.key, required this.ligandId});
@@ -80,24 +82,100 @@ class _ProteinViewerState extends State<ProteinViewer> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF121212),
+      appBar: AppBar(
+        title: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text('${widget.ligandId}',
+                style: GoogleFonts.inter(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 17)),
+            Row(
+              children: [
+                Icon(Icons.star_outline_rounded,
+                    color: Colors.yellow.shade700, size: 25),
+                const SizedBox(width: 8),
+                Icon(Icons.share, color: Colors.white70, size: 25),
+                const SizedBox(width: 8),
+                Icon(Icons.settings, color: Colors.white70, size: 25),
+              ],
+            ),
+          ],
+        ),
+        backgroundColor: const Color(0xFF060b18),
+        leading: Container(
+          margin: const EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            color: const Color(0xFF191E2A),
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+          ),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(8),
+            onTap: () => Navigator.of(context).pop(),
+            child: const Padding(
+              padding: EdgeInsets.all(6),
+              child: Icon(Icons.arrow_back_ios_rounded, size: 18),
+            ),
+          ),
+        ),
+      ),
+      // backgroundColor: const Color(0xFF121212),
       body: Stack(
         children: [
           WebViewWidget(controller: _controller),
           if (_loading) _buildLoading(),
           if (_error != null) _buildError(),
-
-          // Bottom Segmented Controller
+          Positioned(
+              top: 16,
+              right: 15,
+              child: Container(
+                alignment: Alignment.center,
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF0E1527),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                      color: Color(0xFF4B8EF5).withValues(alpha: 0.40)),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text("N",
+                        style: GoogleFonts.jetBrainsMono(
+                            color: Color(0xFF4B8EF5),
+                            fontWeight: FontWeight.bold,
+                            fontSize: 17)),
+                    Text("Nitrogen",
+                        style: GoogleFonts.jetBrainsMono(
+                            color: Color(0xFF7A93B5), fontSize: 11)),
+                    const SizedBox(height: 7),
+                    Text("x: 148.2",
+                        style: GoogleFonts.jetBrainsMono(
+                            color: Color(0xFF364D6A), fontSize: 10)),
+                    Text("y: 48.2",
+                        style: GoogleFonts.jetBrainsMono(
+                            color: Color(0xFF364D6A), fontSize: 10)),
+                    Text("z: 148.2",
+                        style: GoogleFonts.jetBrainsMono(
+                            color: Color(0xFF364D6A), fontSize: 10)),
+                  ],
+                ),
+              )),
           Positioned(
             left: 16,
-            bottom: 24,
+            // right: 16,
+            bottom: 1,
             child: SafeArea(
               child: Container(
-                padding: const EdgeInsets.all(4),
+                alignment: Alignment.center,
+                padding: const EdgeInsets.all(2),
                 decoration: BoxDecoration(
                   color: const Color(0xFF121620),
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: Colors.white.withOpacity(0.08)),
+                  border:
+                      Border.all(color: Colors.white.withValues(alpha: 0.08)),
                 ),
                 child: SingleChildScrollView(
                   scrollDirection: Axis.horizontal,

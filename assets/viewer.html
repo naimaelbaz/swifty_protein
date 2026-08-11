@@ -15,7 +15,7 @@
       body {
         width: 100%;
         height: 100%;
-        background: #060B18;
+        background: #060b18;
         overflow: hidden;
       }
       #container {
@@ -32,6 +32,24 @@
 
     <script>
       let viewer;
+
+      window.cpkColors = {
+        prop: "elem",
+        map: {
+          H: 0xffffff, // White
+          C: 0x333333, // Dark Gray / Black
+          N: 0x3050f8, // Blue
+          O: 0xff0d0d, // Red
+          F: 0x90e050, // Green
+          CL: 0x1ff01f, // Green
+          BR: 0xa62929, // Dark Red
+          I: 0x940094, // Dark Purple
+          P: 0xff8000, // Orange
+          S: 0xffff30, // Yellow
+          FE: 0xe06633, // Orange/Rust
+          ZN: 0x7d80b0, // Slate Gray
+        },
+      };
 
       function initViewer() {
         if (viewer) return true;
@@ -92,10 +110,19 @@
 
           model.addAtoms(atoms);
 
-          window.cpkColors = {
-            prop: "elem",
-            map: { C: 0x333333 },
-          };
+          viewer.setClickable(
+            {},
+            true,
+            function (atom, viewer, event, container) {
+              // Add a label to the clicked atom
+              viewer.addLabel(atom.elem + atom.serial, {
+                position: atom,
+                backgroundColor: "black",
+                fontColor: "white",
+              });
+              viewer.render();
+            },
+          );
 
           window.setRenderStyle("ballStick");
 
@@ -106,7 +133,7 @@
         }
       };
 
-      window.setRenderStyle = function(styleName) {
+      window.setRenderStyle = function (styleName) {
         if (!viewer) return;
         const style = getStyle(styleName);
         viewer.setStyle(style);
@@ -115,9 +142,9 @@
 
       function getStyle(styleName) {
         const style = {
-          sphere: {sphere: { colorscheme: window.cpkColors, scale: 0.4 }},
-          stick: {stick: { colorscheme: window.cpkColors, radius: 0.1 }},
-          line: {line: { colorscheme: window.cpkColors }},
+          sphere: { sphere: { colorscheme: window.cpkColors, scale: 0.4 } },
+          stick: { stick: { colorscheme: window.cpkColors, radius: 0.1 } },
+          line: { line: { colorscheme: window.cpkColors } },
           ballStick: {
             sphere: { colorscheme: window.cpkColors, scale: 0.3 },
             stick: { colorscheme: window.cpkColors, radius: 0.1 },
