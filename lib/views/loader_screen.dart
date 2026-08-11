@@ -1,0 +1,100 @@
+import 'package:flutter/material.dart';
+import '../views/login_screen.dart';
+
+class MolecularLoader extends StatefulWidget {
+  final Color primaryColor;
+
+  const MolecularLoader({
+    super.key,
+    this.primaryColor = const Color(0xFF00C8B1),
+  });
+
+  @override
+  State<MolecularLoader> createState() => _MolecularLoaderState();
+}
+
+class _MolecularLoaderState extends State<MolecularLoader>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+
+    // 1. Adjusted Duration (e.g., 5000ms = 5 seconds for a smoother, slower load)
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 4000),
+    );
+
+    // 2. Smooth navigation callback without UI freeze
+   _controller.addStatusListener((status)  {
+  if (status == AnimationStatus.completed) {
+    if (!mounted) return;
+
+    // 1. Brief delay so the full 100% bar renders smoothly first
+    // await Future.delayed(const Duration(milliseconds: 250));
+
+    if (!mounted) return;
+    // 2. Smooth fade transition to LoginScreen
+    Navigator.of(context).pushReplacement(
+      PageRouteBuilder(
+        pageBuilder: (context, animation, secondaryAnimation) =>
+            const LoginScreen(),
+        transitionsBuilder: (context, animation, secondaryAnimation, child) {
+          return FadeTransition(
+            opacity: animation,
+            child: child,
+          );
+        },
+        // transitionDuration: const Duration(milliseconds: 400),
+      ),
+    );
+  }
+});
+
+    _controller.forward();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (context, child) {
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: double.infinity,
+              height: 3,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(2),
+                boxShadow: [
+                  BoxShadow(
+                    color: widget.primaryColor.withOpacity(0.5),
+                    blurRadius: 5,
+                    spreadRadius: 0.5,
+                  ),
+                ],
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(2),
+                child: LinearProgressIndicator(
+                  value: _controller.value,
+                  backgroundColor: const Color(0xFF132238),
+                  color: widget.primaryColor,
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}

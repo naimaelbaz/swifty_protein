@@ -1,9 +1,14 @@
 # This is a generated file; do not edit or check into version control.
-firebase_auth=/Users/ylachhab/goinfre/.pub-cache/hosted/pub.dev/firebase_auth-5.7.0/
-firebase_auth_web=/Users/ylachhab/goinfre/.pub-cache/hosted/pub.dev/firebase_auth_web-5.15.3/
-firebase_core=/Users/ylachhab/goinfre/.pub-cache/hosted/pub.dev/firebase_core-3.15.2/
-firebase_core_web=/Users/ylachhab/goinfre/.pub-cache/hosted/pub.dev/firebase_core_web-2.24.1/
-webview_flutter=/Users/ylachhab/goinfre/.pub-cache/hosted/pub.dev/webview_flutter-4.10.0/
-webview_flutter_android=/Users/ylachhab/goinfre/.pub-cache/hosted/pub.dev/webview_flutter_android-4.3.2/
-webview_flutter_web=/Users/ylachhab/goinfre/.pub-cache/hosted/pub.dev/webview_flutter_web-0.2.3+4/
-webview_flutter_wkwebview=/Users/ylachhab/goinfre/.pub-cache/hosted/pub.dev/webview_flutter_wkwebview-3.22.0/
+firebase_auth=/Users/nel-baz/.pub-cache/hosted/pub.dev/firebase_auth-5.7.0/
+firebase_auth_web=/Users/nel-baz/.pub-cache/hosted/pub.dev/firebase_auth_web-5.15.3/
+firebase_core=/Users/nel-baz/.pub-cache/hosted/pub.dev/firebase_core-3.15.2/
+firebase_core_web=/Users/nel-baz/.pub-cache/hosted/pub.dev/firebase_core_web-2.24.1/
+path_provider=/Users/nel-baz/.pub-cache/hosted/pub.dev/path_provider-2.1.5/
+path_provider_android=/Users/nel-baz/.pub-cache/hosted/pub.dev/path_provider_android-2.2.15/
+path_provider_foundation=/Users/nel-baz/.pub-cache/hosted/pub.dev/path_provider_foundation-2.4.1/
+path_provider_linux=/Users/nel-baz/.pub-cache/hosted/pub.dev/path_provider_linux-2.2.1/
+path_provider_windows=/Users/nel-baz/.pub-cache/hosted/pub.dev/path_provider_windows-2.3.0/
+webview_flutter=/Users/nel-baz/.pub-cache/hosted/pub.dev/webview_flutter-4.10.0/
+webview_flutter_android=/Users/nel-baz/.pub-cache/hosted/pub.dev/webview_flutter_android-4.3.2/
+webview_flutter_web=/Users/nel-baz/.pub-cache/hosted/pub.dev/webview_flutter_web-0.2.3+4/
+webview_flutter_wkwebview=/Users/nel-baz/.pub-cache/hosted/pub.dev/webview_flutter_wkwebview-3.22.0/
