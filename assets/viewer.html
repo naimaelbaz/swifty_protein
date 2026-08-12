@@ -32,6 +32,7 @@
 
     <script>
       let viewer;
+      let atomWasClicked = false;
 
       window.cpkColors = {
         prop: "elem",
@@ -57,6 +58,30 @@
           viewer = $3Dmol.createViewer(document.getElementById("container"), {
             backgroundColor: "#060B18",
             antialias: true,
+          });
+          let downX = 0,
+            downY = 0;
+
+          const container = document.getElementById("container");
+          container.addEventListener("pointerdown", (e) => {
+            downX = e.clientX;
+            downY = e.clientY;
+          });
+
+          container.addEventListener("pointerup", (e) => {
+            const moved =
+              Math.abs(e.clientX - downX) > 6 ||
+              Math.abs(e.clientY - downY) > 6;
+            if (moved) return;
+
+            setTimeout(() => {
+              if (!atomWasClicked && window.AtomClickChannel) {
+                window.AtomClickChannel.postMessage(
+                  JSON.stringify({ background: true }),
+                );
+              }
+              atomWasClicked = false;
+            }, 0);
           });
           return true;
         } catch (e) {
@@ -114,15 +139,33 @@
             {},
             true,
             function (atom, viewer, event, container) {
-              // Add a label to the clicked atom
-              viewer.addLabel(atom.elem + atom.serial, {
-                position: atom,
-                backgroundColor: "black",
-                fontColor: "white",
-              });
-              viewer.render();
+              atomWasClicked = true;
+              if (window.AtomClickChannel) {
+                window.AtomClickChannel.postMessage(
+                  JSON.stringify({
+                    element: atom.elem,
+                    serial: atom.serial,
+                    x: atom.x,
+                    y: atom.y,
+                    z: atom.z,
+                  }),
+                );
+              }
             },
           );
+
+          // document.getElementById("container").addEventListener(
+          //   "click",
+          //   function (e) {
+          //     if (!atomWasClicked && window.AtomClickChannel) {
+          //       window.AtomClickChannel.postMessage(
+          //         JSON.stringify({ background: true }),
+          //       );
+          //     }
+          //     atomWasClicked = false;
+          //   },
+          //   0,
+          // );
 
           window.setRenderStyle("ballStick");
 

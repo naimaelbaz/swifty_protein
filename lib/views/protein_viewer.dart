@@ -1,9 +1,13 @@
+// import 'dart:nativewrappers/_internal/vm/lib/ffi_patch.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:swifty_protain/models/AtomData.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import '../services/cif_parser.dart';
 
 import 'package:google_fonts/google_fonts.dart';
+import 'dart:convert';
 
 class ProteinViewer extends StatefulWidget {
   final String ligandId;
@@ -19,12 +23,28 @@ class _ProteinViewerState extends State<ProteinViewer> {
   String? _error;
 
   String _selectedStyle = 'ballStick';
+  AtomData? _selectedAtom;
 
   final Map<String, String> _styles = const {
     'ballStick': 'Ball·Stick',
     'sphere': 'Space-Fill',
     'line': 'Wireframe',
     'stick': 'Stick',
+  };
+
+  final Map<String, String> _atomStyles = const {
+    'N': 'Nitrogen',
+    'C': 'Carbon',
+    'O': 'Oxygen',
+    'S': 'Sulfur',
+    'H': 'Hydrogen',
+    'P': 'Phosphorus',
+    'F': 'Fluorine',
+    'Cl': 'Chlorine',
+    'Br': 'Bromine',
+    'I': 'Iodine',
+    'FE': 'Iron',
+    'ZN': 'Zinc',
   };
 
   @override
@@ -43,6 +63,23 @@ class _ProteinViewerState extends State<ProteinViewer> {
             _loading = false;
           }),
         ),
+      )
+      ..addJavaScriptChannel(
+        'AtomClickChannel',
+        onMessageReceived: (message) {
+          final data = jsonDecode(message.message);
+          if (!mounted) return;
+          if (data['background'] == true) {
+            setState(() {
+              _selectedAtom = null;
+            });
+            return;
+          } else {
+            setState(() {
+              _selectedAtom = AtomData.fromJson(data);
+            });
+          }
+        },
       );
     _loadViewer();
   }
@@ -121,107 +158,119 @@ class _ProteinViewerState extends State<ProteinViewer> {
           ),
         ),
       ),
-      // backgroundColor: const Color(0xFF121212),
-      body: Stack(
-        children: [
-          WebViewWidget(controller: _controller),
-          if (_loading) _buildLoading(),
-          if (_error != null) _buildError(),
-          Positioned(
-              top: 16,
-              right: 15,
-              child: Container(
-                alignment: Alignment.center,
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF0E1527),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                      color: Color(0xFF4B8EF5).withValues(alpha: 0.40)),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text("N",
-                        style: GoogleFonts.jetBrainsMono(
-                            color: Color(0xFF4B8EF5),
-                            fontWeight: FontWeight.bold,
-                            fontSize: 17)),
-                    Text("Nitrogen",
-                        style: GoogleFonts.jetBrainsMono(
-                            color: Color(0xFF7A93B5), fontSize: 11)),
-                    const SizedBox(height: 7),
-                    Text("x: 148.2",
-                        style: GoogleFonts.jetBrainsMono(
-                            color: Color(0xFF364D6A), fontSize: 10)),
-                    Text("y: 48.2",
-                        style: GoogleFonts.jetBrainsMono(
-                            color: Color(0xFF364D6A), fontSize: 10)),
-                    Text("z: 148.2",
-                        style: GoogleFonts.jetBrainsMono(
-                            color: Color(0xFF364D6A), fontSize: 10)),
-                  ],
-                ),
-              )),
-          Positioned(
-            left: 16,
-            // right: 16,
-            bottom: 1,
-            child: SafeArea(
-              child: Container(
-                alignment: Alignment.center,
-                padding: const EdgeInsets.all(2),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF121620),
-                  borderRadius: BorderRadius.circular(16),
-                  border:
-                      Border.all(color: Colors.white.withValues(alpha: 0.08)),
-                ),
-                child: SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    children: _styles.entries.map((entry) {
-                      final isSelected = _selectedStyle == entry.key;
-                      return Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 2),
-                        child: GestureDetector(
-                          onTap: () => _onStyleSelected(entry.key),
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 200),
-                            curve: Curves.easeInOut,
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 16,
-                              vertical: 10,
-                            ),
-                            decoration: BoxDecoration(
-                              color: isSelected
-                                  ? const Color(0xFF16B294)
-                                  : Colors.transparent,
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: Text(
-                              entry.value,
-                              style: TextStyle(
+      body: GestureDetector(
+        behavior:
+            HitTestBehavior.translucent, // detects taps even on "empty" space
+        onTap: () {
+          if (_selectedAtom != null) {
+            setState(() => _selectedAtom = null);
+          }
+        },
+        child: Stack(
+          children: [
+            WebViewWidget(controller: _controller),
+            if (_loading) _buildLoading(),
+            if (_error != null) _buildError(),
+            if (_selectedAtom != null) _buildAtomInfo(),
+            Positioned(
+              left: 16,
+              // right: 16,
+              bottom: 1,
+              child: SafeArea(
+                child: Container(
+                  alignment: Alignment.center,
+                  padding: const EdgeInsets.all(2),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF121620),
+                    borderRadius: BorderRadius.circular(16),
+                    border:
+                        Border.all(color: Colors.white.withValues(alpha: 0.08)),
+                  ),
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      children: _styles.entries.map((entry) {
+                        final isSelected = _selectedStyle == entry.key;
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 2),
+                          child: GestureDetector(
+                            onTap: () => _onStyleSelected(entry.key),
+                            child: AnimatedContainer(
+                              duration: const Duration(milliseconds: 200),
+                              curve: Curves.easeInOut,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 10,
+                              ),
+                              decoration: BoxDecoration(
                                 color: isSelected
-                                    ? Colors.white
-                                    : const Color(0xFF8A94A6),
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700,
+                                    ? const Color(0xFF16B294)
+                                    : Colors.transparent,
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Text(
+                                entry.value,
+                                style: TextStyle(
+                                  color: isSelected
+                                      ? Colors.white
+                                      : const Color(0xFF8A94A6),
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w700,
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                      );
-                    }).toList(),
+                        );
+                      }).toList(),
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
+  }
+
+  Widget _buildAtomInfo() {
+    return Positioned(
+        top: 16,
+        right: 15,
+        child: Container(
+          alignment: Alignment.center,
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            color: const Color(0xFF0E1527),
+            borderRadius: BorderRadius.circular(12),
+            border:
+                Border.all(color: Color(0xFF4B8EF5).withValues(alpha: 0.40)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text("${_selectedAtom?.element}",
+                  style: GoogleFonts.jetBrainsMono(
+                      color: Color(0xFF4B8EF5),
+                      fontWeight: FontWeight.bold,
+                      fontSize: 17)),
+              Text("${_atomStyles[_selectedAtom?.element ?? ''] ?? 'Unknown'}",
+                  style: GoogleFonts.jetBrainsMono(
+                      color: Color(0xFF7A93B5), fontSize: 11)),
+              const SizedBox(height: 7),
+              Text("x: ${_selectedAtom?.x ?? 0}",
+                  style: GoogleFonts.jetBrainsMono(
+                      color: Color(0xFF364D6A), fontSize: 10)),
+              Text("y: ${_selectedAtom?.y ?? 0}",
+                  style: GoogleFonts.jetBrainsMono(
+                      color: Color(0xFF364D6A), fontSize: 10)),
+              Text("z: ${_selectedAtom?.z ?? 0}",
+                  style: GoogleFonts.jetBrainsMono(
+                      color: Color(0xFF364D6A), fontSize: 10)),
+            ],
+          ),
+        ));
   }
 
   Widget _buildLoading() => const Center(

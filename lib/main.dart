@@ -18,7 +18,7 @@ class MyApp extends StatelessWidget {
       title: 'Swifty Protein',
       debugShowCheckedModeBanner: false,
       theme: ThemeData.dark(),
-      home: const ProteinViewer(ligandId: '001'),
+      home: const ProteinViewer(ligandId: '12U'),
     );
   }
 }
