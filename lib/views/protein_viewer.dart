@@ -2,7 +2,9 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:swifty_protain/models/AtomData.dart';
+import 'package:swifty_protain/models/Atom.dart';
+import 'package:swifty_protain/models/Bond.dart';
+import 'package:swifty_protain/models/bondData.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import '../services/cif_parser.dart';
 
@@ -23,7 +25,8 @@ class _ProteinViewerState extends State<ProteinViewer> {
   String? _error;
 
   String _selectedStyle = 'ballStick';
-  AtomData? _selectedAtom;
+  Atom? _selectedAtom;
+  BondData? _selectedBond;
 
   final Map<String, String> _styles = const {
     'ballStick': 'Ball·Stick',
@@ -72,11 +75,17 @@ class _ProteinViewerState extends State<ProteinViewer> {
           if (data['background'] == true) {
             setState(() {
               _selectedAtom = null;
+              _selectedBond = null;
             });
             return;
+          }
+          if (data['bond'] == true) {
+            setState(() {
+              _selectedBond = BondData.fromJson(data as Map<String, dynamic>);
+            });
           } else {
             setState(() {
-              _selectedAtom = AtomData.fromJson(data);
+              _selectedAtom = Atom.fromJson(data);
             });
           }
         },
@@ -162,8 +171,11 @@ class _ProteinViewerState extends State<ProteinViewer> {
         behavior:
             HitTestBehavior.translucent, // detects taps even on "empty" space
         onTap: () {
-          if (_selectedAtom != null) {
-            setState(() => _selectedAtom = null);
+          if (_selectedAtom != null || _selectedBond != null) {
+            setState(() {
+              _selectedAtom = null;
+              _selectedBond = null;
+            });
           }
         },
         child: Stack(
@@ -172,6 +184,7 @@ class _ProteinViewerState extends State<ProteinViewer> {
             if (_loading) _buildLoading(),
             if (_error != null) _buildError(),
             if (_selectedAtom != null) _buildAtomInfo(),
+            if (_selectedBond != null) _buildBondInfo(),
             Positioned(
               left: 16,
               // right: 16,
@@ -271,6 +284,62 @@ class _ProteinViewerState extends State<ProteinViewer> {
             ],
           ),
         ));
+  }
+
+  Widget _buildBondInfo() {
+    return Positioned(
+      top: 16,
+      right: 15,
+      child: Container(
+        padding: const EdgeInsets.all(8),
+        decoration: BoxDecoration(
+          color: const Color(0xFF0E1527),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+              color: const Color(0xFF4B8EF5).withValues(alpha: 0.40)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text("${_selectedBond?.atom1} — ${_selectedBond?.atom2}",
+                    style: GoogleFonts.jetBrainsMono(
+                        color: const Color(0xFF4B8EF5),
+                        fontWeight: FontWeight.bold,
+                        fontSize: 15)),
+                GestureDetector(
+                  onTap: () => setState(() => _selectedBond = null),
+                  child:
+                      const Icon(Icons.close, size: 14, color: Colors.white54),
+                ),
+              ],
+            ),
+            const SizedBox(height: 4),
+            Text(_bondOrderLabel(_selectedBond?.order ?? 1),
+                style: GoogleFonts.jetBrainsMono(
+                    color: const Color(0xFF7A93B5), fontSize: 11)),
+            const SizedBox(height: 4),
+            Text(
+                "Length: ${_selectedBond?.length?.toStringAsFixed(2) ?? '—'} Å",
+                style: GoogleFonts.jetBrainsMono(
+                    color: const Color(0xFF364D6A), fontSize: 10)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  String _bondOrderLabel(int order) {
+    switch (order) {
+      case 2:
+        return 'Double bond';
+      case 3:
+        return 'Triple bond';
+      default:
+        return 'Single bond';
+    }
   }
 
   Widget _buildLoading() => const Center(
