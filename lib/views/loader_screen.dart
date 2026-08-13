@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../views/login_screen.dart';
+import '../views/fingerprint_screen.dart';
 
 class MolecularLoader extends StatefulWidget {
   final Color primaryColor;
@@ -31,23 +31,16 @@ class _MolecularLoaderState extends State<MolecularLoader>
    _controller.addStatusListener((status)  {
   if (status == AnimationStatus.completed) {
     if (!mounted) return;
-
-    // 1. Brief delay so the full 100% bar renders smoothly first
-    // await Future.delayed(const Duration(milliseconds: 250));
-
-    if (!mounted) return;
-    // 2. Smooth fade transition to LoginScreen
     Navigator.of(context).pushReplacement(
       PageRouteBuilder(
         pageBuilder: (context, animation, secondaryAnimation) =>
-            const LoginScreen(),
+            const FingerprintScreen(),
         transitionsBuilder: (context, animation, secondaryAnimation, child) {
           return FadeTransition(
             opacity: animation,
             child: child,
           );
         },
-        // transitionDuration: const Duration(milliseconds: 400),
       ),
     );
   }

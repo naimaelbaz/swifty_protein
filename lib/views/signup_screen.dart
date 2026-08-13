@@ -1,8 +1,8 @@
-import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-// import 'package:firebase_auth/firebase_auth.dart';
-import '../views/login_screen.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'login_screen.dart';
+import 'search_screen.dart';
 
 class SignupScreen extends StatefulWidget {
   const SignupScreen({super.key});
@@ -146,20 +146,28 @@ class _SignupScreenState extends State<SignupScreen> {
                   width: double.infinity,
                   child: ElevatedButton(
                     onPressed: () async {
-                      // String email = _emailController.text;
-                      // String password = _passwordController.text;
-                      // try {
-                      //   UserCredential userCredential = await FirebaseAuth.instance.createUserWithEmailAndPassword(
-                      //     email: email,
-                      //     password: password,
-                      //   );
-                      // } on FirebaseAuthException catch (e) {
-                      //   setState(() {
-                      //     _errorMessage = e.message;
-                      //   });
-                      // }
-                      // const sizebox = SizedBox(height: 16);
-                      // print('email: $email, Password: $password');
+                      String email = _emailController.text;
+                      String password = _passwordController.text;
+                      try {
+                        UserCredential userCredential = await FirebaseAuth
+                            .instance
+                            .createUserWithEmailAndPassword(
+                          email: email,
+                          password: password,
+                        );
+
+                        // Account created — navigate to the search screen
+                        if (!mounted) return;
+                        Navigator.pushReplacement(
+                          context,
+                          MaterialPageRoute(
+                              builder: (context) => const SearchScreen()),
+                        );
+                      } on FirebaseAuthException catch (e) {
+                        setState(() {
+                          _errorMessage = e.message;
+                        });
+                      }
                     },
                     style: ElevatedButton.styleFrom(
                         backgroundColor: Color(0xFF00C8B1),
@@ -184,7 +192,11 @@ class _SignupScreenState extends State<SignupScreen> {
                     const Text('Already have an account?'),
                     TextButton(
                       onPressed: () {
-                        Navigator.pop(context);
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                              builder: (context) => const LoginScreen()),
+                        );
                       },
                       style: TextButton.styleFrom(
                         overlayColor: Colors.transparent,

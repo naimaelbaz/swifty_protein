@@ -1,8 +1,8 @@
-import 'dart:io';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter/material.dart';
-// import 'package:firebase_auth/firebase_auth.dart';
-import '../views/signup_screen.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'signup_screen.dart';
+import 'search_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -148,20 +148,28 @@ class _LoginScreenState extends State<LoginScreen> {
                     width: double.infinity,
                     child: ElevatedButton(
                       onPressed: () async {
-                        //   String email = _emailController.text;
-                        //   String password = _passwordController.text;
-                        //   try {
-                        //     UserCredential userCredential = await FirebaseAuth
-                        //         .instance
-                        //         .signInWithEmailAndPassword(
-                        //       email: email,
-                        //       password: password,
-                        //     );
-                        //   } on FirebaseAuthException catch (e) {
-                        //     setState(() {
-                        //       _errorMessage = e.message;
-                        //     });
-                        //   }
+                        String email = _emailController.text;
+                        String password = _passwordController.text;
+                        try {
+                          UserCredential userCredential = await FirebaseAuth
+                              .instance
+                              .signInWithEmailAndPassword(
+                            email: email,
+                            password: password,
+                          );
+
+                          // Login succeeded — navigate to the search screen
+                          if (!mounted) return;
+                          Navigator.pushReplacement(
+                            context,
+                            MaterialPageRoute(
+                                builder: (context) => const SearchScreen()),
+                          );
+                        } on FirebaseAuthException catch (e) {
+                          setState(() {
+                            _errorMessage = e.message;
+                          });
+                        }
                       },
                       style: ElevatedButton.styleFrom(
                           backgroundColor: Color(0xFF00C8B1),
