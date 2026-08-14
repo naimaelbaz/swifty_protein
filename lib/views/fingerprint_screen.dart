@@ -9,8 +9,20 @@ class FingerprintScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0D1629),
-      body: SafeArea(
+      backgroundColor: const Color(0xFF030609),
+      body: Container(
+          decoration: const BoxDecoration(
+            gradient: RadialGradient(
+              center: Alignment.topCenter,
+              radius: 1.8,
+              colors: [
+                Color.fromARGB(255, 20, 33, 62),
+                Color(0x00000000),
+              ],
+              stops: [0.0, 1.0],
+            ),
+          ),
+          child: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(24.0),
           child: Column(
@@ -161,6 +173,7 @@ class FingerprintScreen extends StatelessWidget {
             ],
           ),
         ),
+      ),
       ),
     );
   }
