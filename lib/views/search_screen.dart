@@ -81,12 +81,12 @@ class _SearchScreenState extends State<SearchScreen> {
         final ligandId = _filteredLigands[index];
         return Container(
           decoration: const BoxDecoration(
-            color: Color(0xFF0F1526),
             border: Border(
-              bottom: BorderSide(color: Color(0xFF1E2D46), width: 1),
+              bottom: BorderSide(color: Color(0xFF1E2D46), width: 0.5),
             ),
           ),
           child: ListTile(
+            tileColor: Color(0xFF0F1526),
             leading: Container(
               width: 35,
               height: 35,
@@ -96,8 +96,8 @@ class _SearchScreenState extends State<SearchScreen> {
               ),
               child: Image.asset(
                 'assets/images/ligandLogo.png',
-                width: 50,
-                height: 50,
+                width: 35,
+                height: 35,
                 fit: BoxFit.cover,
               ),
             ),

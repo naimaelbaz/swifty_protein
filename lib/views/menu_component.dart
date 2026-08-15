@@ -1,0 +1,66 @@
+import 'package:google_fonts/google_fonts.dart';
+import 'package:flutter/material.dart';
+import 'search_screen.dart';
+import 'favorites_screen.dart';
+
+class NavigationScreen extends StatefulWidget{
+  const NavigationScreen({super.key});
+
+  @override
+  State<NavigationScreen> createState() => _NavigationScreenState();
+}
+
+class _NavigationScreenState extends State<NavigationScreen>{
+  int _selectedIndex = 0;
+
+  final List<Widget> _screens = const [
+    SearchScreen(),
+    FavoritesScreen()
+  ];
+
+  Widget _buildNavItem(IconData icon, String label, int index){
+    final isActive = _selectedIndex == index;
+    final color = isActive ? const Color(0xFF5DCAA5) : const Color(0xFF364D6A);
+
+    return GestureDetector(
+      onTap: () => setState(() => _selectedIndex = index),
+      child: Column(
+        children: [
+          Icon(icon, color: color, size: 22),
+          const SizedBox(height: 2),
+          Text(label, style: GoogleFonts.inter(color: color, fontSize: 10, fontWeight: FontWeight.w400)),
+        ],
+      ),
+    );
+  }
+
+  Widget build(BuildContext context){
+    return Scaffold(
+      body: _screens[_selectedIndex],
+      bottomNavigationBar: Container(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        width: double.infinity,
+        height: 65,
+        decoration: BoxDecoration(
+          color: Color(0xFF0F1526),
+          border: Border(
+            top: BorderSide(
+              color: Color(0xFF1E2D46),
+              width: 1,
+            )
+          ),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceAround,
+          children: [
+            _buildNavItem(Icons.scatter_plot, 'Ligands', 0),
+            _buildNavItem(Icons.star_border, 'Favorites', 1),
+            _buildNavItem(Icons.view_column, 'Compare', 2),
+            _buildNavItem(Icons.settings, 'Settings', 3),
+          ],
+        ),
+      )
+    );
+  } 
+}
+
