@@ -33,6 +33,7 @@
     <script>
       let viewer;
       let atomWasClicked = false;
+      let currentStyle = "ballStick";
 
       window.cpkColors = {
         prop: "elem",
@@ -76,6 +77,14 @@
 
             setTimeout(() => {
               if (!atomWasClicked && window.AtomClickChannel) {
+                if (lastHighlightedElem !== null) {
+                  viewer.setStyle(
+                    { elem: lastHighlightedElem },
+                    getStyle(currentStyle),
+                  );
+                  lastHighlightedElem = null;
+                  viewer.render();
+                }
                 window.AtomClickChannel.postMessage(
                   JSON.stringify({ background: true }),
                 );
@@ -135,11 +144,37 @@
 
           model.addAtoms(atoms);
 
+          let lastHighlightedElem = null;
+
           viewer.setClickable(
             {},
             true,
             function (atom, viewer, event, container) {
               atomWasClicked = true;
+              if (lastHighlightedElem) {
+                viewer.setStyle(
+                  { elem: lastHighlightedElem },
+                  getStyle(currentStyle),
+                );
+              }
+              const baseStyle = getStyle(currentStyle);
+              const highlightStyle = JSON.parse(JSON.stringify(baseStyle));
+              if (highlightStyle.sphere) {
+                highlightStyle.sphere = {
+                  ...highlightStyle.sphere,
+                  colorscheme: window.cpkColors,
+                  // color: "yellow",
+                  scale: (highlightStyle.sphere.scale || 0.3) * 1.1,
+                };
+              } else {
+                highlightStyle.sphere = { 
+                  colorscheme: window.cpkColors,
+                  // color: "yellow", 
+                  scale: 0.3 };
+              }
+              viewer.setStyle({ elem: atom.elem }, highlightStyle);
+              lastHighlightedElem = atom.elem;
+              viewer.render();
               if (window.AtomClickChannel) {
                 window.AtomClickChannel.postMessage(
                   JSON.stringify({
@@ -155,17 +190,29 @@
           );
 
           window.setRenderStyle("ballStick");
-
-          viewer.zoomTo();
-          viewer.render();
+          frameMolecule();
         } catch (e) {
           console.error("Render error:", e);
         }
       };
 
+      function frameMolecule() {
+        const container = document.getElementById("container");
+        const aspect = container.offsetWidth / container.offsetHeight;
+
+        viewer.resize();
+        viewer.zoomTo();
+
+        // const zoomFactor = Math.min(0.85, aspect * 0.9);
+        // viewer.zoom(zoomFactor);
+        viewer.render();
+      }
+
       window.setRenderStyle = function (styleName) {
         if (!viewer) return;
+        currentStyle = styleName;
         const style = getStyle(styleName);
+        lastHighlightedElem = null;
         viewer.setStyle(style);
         viewer.render();
       };
@@ -185,6 +232,7 @@
 
       window.addEventListener("load", () => {
         initViewer();
+        if (viewer) viewer.resize();
         if (window.__LIGAND_DATA__) {
           setTimeout(() => window.renderLigand(window.__LIGAND_DATA__), 300);
         }

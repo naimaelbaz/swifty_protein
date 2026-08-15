@@ -3,7 +3,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:swifty_protain/models/Atom.dart';
-import 'package:swifty_protain/models/Bond.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import '../services/cif_parser.dart';
 
