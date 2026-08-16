@@ -129,90 +129,97 @@ class _SearchScreenState extends State<SearchScreen> {
     return Scaffold(
       backgroundColor: const Color(0xFF030609),
       body: SafeArea(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          child: Stack(
             children: [
               Padding(
-                padding: const EdgeInsets.all(15.0),
-                child: Column(
-                  children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            padding: const EdgeInsets.only(top: 150), // Height of top bar
+            child: _buildListArea(),
+            ),
+
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.all(15.0),
+                  child: Column(
                     children: [
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Ligands',
-                            style: GoogleFonts.inter(
-                              fontSize: 26,
-                              fontWeight: FontWeight.w700,
-                              color: Colors.white,
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Ligands',
+                              style: GoogleFonts.inter(
+                                fontSize: 26,
+                                fontWeight: FontWeight.w700,
+                                color: Colors.white,
+                              ),
                             ),
-                          ),
-                          Text(
-                            'RCSB Protein Data Bank',
-                            style: GoogleFonts.jetBrainsMono(
-                              fontSize: 12,
-                              color: const Color(0xFF7A93B5),
+                            Text(
+                              'RCSB Protein Data Bank',
+                              style: GoogleFonts.jetBrainsMono(
+                                fontSize: 12,
+                                color: const Color(0xFF7A93B5),
+                              ),
                             ),
-                          ),
-                        ],
-                      ),
-                      Container(
-                        width: 40,
-                        height: 40,
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF0F1526),
-                          borderRadius: BorderRadius.circular(10),
+                          ],
                         ),
-                        child: const Icon(
-                          Icons.menu,
-                          color: Color(0xFF6B84A6),
+                        Container(
+                          width: 40,
+                          height: 40,
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF0F1526),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: const Icon(
+                            Icons.menu,
+                            color: Color(0xFF6B84A6),
+                            size: 20,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 20),
+                    TextField(
+                      controller: _searchController,
+                      cursorColor: const Color(0xFF364D6A),
+                      cursorHeight: 15,
+                      onChanged: _filterLigands,
+                      style: const TextStyle(color: Colors.white),
+                      decoration: InputDecoration(
+                        prefixIcon: const Icon(
+                          Icons.search,
+                          color: Color(0xFF364D6A),
                           size: 20,
                         ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 20),
-                  TextField(
-                    controller: _searchController,
-                    cursorColor: const Color(0xFF364D6A),
-                    cursorHeight: 15,
-                    onChanged: _filterLigands,
-                    style: const TextStyle(color: Colors.white),
-                    decoration: InputDecoration(
-                      prefixIcon: const Icon(
-                        Icons.search,
-                        color: Color(0xFF364D6A),
-                        size: 20,
-                      ),
-                      filled: true,
-                      fillColor: const Color(0xFF0F1526),
-                      hintText: 'Search ligands...',
-                      hintStyle: GoogleFonts.inter(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w400,
-                        color: const Color(0xFF364D6A),
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14),
-                        borderSide: const BorderSide(color: Color(0xFF1E2D46)),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14),
-                        borderSide: const BorderSide(
-                            color: Color(0xFF00C8B1), width: 1),
+                        filled: true,
+                        fillColor: const Color(0xFF0F1526),
+                        hintText: 'Search ligands...',
+                        hintStyle: GoogleFonts.inter(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w400,
+                          color: const Color(0xFF364D6A),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(14),
+                          borderSide: const BorderSide(color: Color(0xFF1E2D46)),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(14),
+                          borderSide: const BorderSide(
+                              color: Color(0xFF00C8B1), width: 1),
+                        ),
                       ),
                     ),
-                  ),
-                ]),
-              ),
-              Expanded(
-                child: _buildListArea(),
-              ),
+                  ]),
+                ),
+                
+              ],
+            ),
             ],
-          ),
+          )
         ),
     );
   }
