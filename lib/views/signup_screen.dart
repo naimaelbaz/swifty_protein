@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-// import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'login_screen.dart';
-import 'search_screen.dart';
+// import 'search_screen.dart';
+import 'menu_component.dart';
 
 class SignupScreen extends StatefulWidget {
   const SignupScreen({super.key});
@@ -208,72 +209,72 @@ class _SignupScreenState extends State<SignupScreen> {
                     width: double.infinity,
                     child: ElevatedButton(
                       onPressed: () async {
-                        // String email = _emailController.text.trim();
-                        // String password = _passwordController.text.trim();
-                        // String confirmPassword =
-                        //     _confirmPasswordController.text.trim();
+                        String email = _emailController.text.trim();
+                        String password = _passwordController.text.trim();
+                        String confirmPassword =
+                            _confirmPasswordController.text.trim();
 
-                        // setState(() {
-                        //   _errorMessage = null;
-                        // });
+                        setState(() {
+                          _errorMessage = null;
+                        });
 
-                        // if (email.isEmpty || password.isEmpty || confirmPassword.isEmpty) {
-                        //   setState(() {
-                        //     _errorMessage = 'Please fill in all fields.';
-                        //   });
-                        //   return;
-                        // }
+                        if (email.isEmpty || password.isEmpty || confirmPassword.isEmpty) {
+                          setState(() {
+                            _errorMessage = 'Please fill in all fields.';
+                          });
+                          return;
+                        }
 
-                        // if (password != confirmPassword) {
-                        //   setState(() {
-                        //     _errorMessage = 'Passwords do not match.';
-                        //   });
-                        //   return;
-                        // }
-                        // try {
-                        //   UserCredential userCredential = await FirebaseAuth
-                        //       .instance
-                        //       .createUserWithEmailAndPassword(
-                        //     email: email,
-                        //     password: password,
-                        //   );
+                        if (password != confirmPassword) {
+                          setState(() {
+                            _errorMessage = 'Passwords do not match.';
+                          });
+                          return;
+                        }
+                        try {
+                          UserCredential userCredential = await FirebaseAuth
+                              .instance
+                              .createUserWithEmailAndPassword(
+                            email: email,
+                            password: password,
+                          );
 
-                        //   if (!mounted) return;
+                          if (!mounted) return;
                           Navigator.pushReplacement(
                             context,
                             MaterialPageRoute(
-                                builder: (context) => const SearchScreen()),
+                                builder: (context) => const NavigationScreen()),
                           );
-                        // } on FirebaseAuthException catch (e) {
-                        //   setState(() {
-                        //     switch (e.code) {
-                        //       case 'email-already-in-use':
-                        //         _errorMessage =
-                        //             'An account already exists for that email.';
-                        //         break;
-                        //       case 'invalid-email':
-                        //         _errorMessage =
-                        //             'The email address is not valid.';
-                        //         break;
-                        //       case 'weak-password':
-                        //         _errorMessage =
-                        //             'The password provided is too weak (min 6 chars).';
-                        //         break;
-                        //       case 'operation-not-allowed':
-                        //         _errorMessage =
-                        //             'Email/Password accounts are not enabled in Firebase.';
-                        //         break;
-                        //       default:
-                        //         _errorMessage = e.message ??
-                        //             'An error occurred during sign up.';
-                        //     }
-                        //   });
-                        // } catch (e) {
-                        //   setState(() {
-                        //     _errorMessage =
-                        //         'An unexpected error occurred. Please try again.';
-                        //   });
-                        // }
+                        } on FirebaseAuthException catch (e) {
+                          setState(() {
+                            switch (e.code) {
+                              case 'email-already-in-use':
+                                _errorMessage =
+                                    'An account already exists for that email.';
+                                break;
+                              case 'invalid-email':
+                                _errorMessage =
+                                    'The email address is not valid.';
+                                break;
+                              case 'weak-password':
+                                _errorMessage =
+                                    'The password provided is too weak (min 6 chars).';
+                                break;
+                              case 'operation-not-allowed':
+                                _errorMessage =
+                                    'Email/Password accounts are not enabled in Firebase.';
+                                break;
+                              default:
+                                _errorMessage = e.message ??
+                                    'An error occurred during sign up.';
+                            }
+                          });
+                        } catch (e) {
+                          setState(() {
+                            _errorMessage =
+                                'An unexpected error occurred. Please try again.';
+                          });
+                        }
                       },
                       style: ElevatedButton.styleFrom(
                           backgroundColor: Color(0xFF00C8B1),

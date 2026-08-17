@@ -1,8 +1,9 @@
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter/material.dart';
-// import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'signup_screen.dart';
-import 'search_screen.dart';
+// import 'search_screen.dart';
+import 'menu_component.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -171,64 +172,64 @@ class _LoginScreenState extends State<LoginScreen> {
                       child: ElevatedButton(
                         onPressed: () async {
                           // Trim spaces to avoid unexpected formatting errors
-                          // String email = _emailController.text.trim();
-                          // String password = _passwordController.text.trim();
+                          String email = _emailController.text.trim();
+                          String password = _passwordController.text.trim();
 
-                          // // Basic validation before calling Firebase
-                          // if (email.isEmpty || password.isEmpty) {
-                          //   setState(() {
-                          //     _errorMessage =
-                          //         'Please enter both email and password.';
-                          //   });
-                          //   return;
-                          // }
+                          // Basic validation before calling Firebase
+                          if (email.isEmpty || password.isEmpty) {
+                            setState(() {
+                              _errorMessage =
+                                  'Please enter both email and password.';
+                            });
+                            return;
+                          }
 
-                          // try {
-                            // UserCredential userCredential = await FirebaseAuth
-                            //     .instance
-                            //     .signInWithEmailAndPassword(
-                            //   email: email,
-                            //   password: password,
-                            // );
+                          try {
+                            UserCredential userCredential = await FirebaseAuth
+                                .instance
+                                .signInWithEmailAndPassword(
+                              email: email,
+                              password: password,
+                            );
 
-                            // if (!mounted) return;
+                            if (!mounted) return;
                             Navigator.pushReplacement(
                               context,
                               MaterialPageRoute(
-                                builder: (context) => const SearchScreen(),
+                                builder: (context) => const NavigationScreen(),
                               ),
                             );
-                          // } on FirebaseAuthException catch (e) {
-                          //   setState(() {
-                          //     switch (e.code) {
-                          //       case 'invalid-email':
-                          //         _errorMessage =
-                          //             'The email address is badly formatted.';
-                          //         break;
-                          //       case 'user-not-found':
-                          //         _errorMessage =
-                          //             'No user found for that email.';
-                          //         break;
-                          //       case 'wrong-password':
-                          //       case 'invalid-credential':
-                          //         _errorMessage =
-                          //             'Incorrect password or email.';
-                          //         break;
-                          //       case 'user-disabled':
-                          //         _errorMessage =
-                          //             'This user account has been disabled.';
-                          //         break;
-                          //       default:
-                          //         _errorMessage = e.message ??
-                          //             'An unexpected authentication error occurred.';
-                          //     }
-                          //   });
-                          // } catch (e) {
-                          //   setState(() {
-                          //     _errorMessage =
-                          //         'Invalid input or connection issue. Please check your credentials.';
-                          //   });
-                          // }
+                          } on FirebaseAuthException catch (e) {
+                            setState(() {
+                              switch (e.code) {
+                                case 'invalid-email':
+                                  _errorMessage =
+                                      'The email address is badly formatted.';
+                                  break;
+                                case 'user-not-found':
+                                  _errorMessage =
+                                      'No user found for that email.';
+                                  break;
+                                case 'wrong-password':
+                                case 'invalid-credential':
+                                  _errorMessage =
+                                      'Incorrect password or email.';
+                                  break;
+                                case 'user-disabled':
+                                  _errorMessage =
+                                      'This user account has been disabled.';
+                                  break;
+                                default:
+                                  _errorMessage = e.message ??
+                                      'An unexpected authentication error occurred.';
+                              }
+                            });
+                          } catch (e) {
+                            setState(() {
+                              _errorMessage =
+                                  'Invalid input or connection issue. Please check your credentials.';
+                            });
+                          }
                         },
                         style: ElevatedButton.styleFrom(
                             backgroundColor: Color(0xFF00C8B1),

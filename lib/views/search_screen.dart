@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../services/ligand_repository.dart';
+import 'protein_viewer.dart';
 
 class SearchScreen extends StatefulWidget {
   const SearchScreen({super.key});
@@ -115,8 +116,13 @@ class _SearchScreenState extends State<SearchScreen> {
               size: 20,
             ),
             onTap: () {
-              // TODO: navigate to the protein detail / 3D view screen,
-              // passing ligandId
+              // Navigate to the ProteinViewer screen with the selected ligandId
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => ProteinViewer(ligandId: ligandId),
+                ),
+              );
             },
           ),
         );
@@ -132,7 +138,7 @@ class _SearchScreenState extends State<SearchScreen> {
           child: Stack(
             children: [
               Padding(
-            padding: const EdgeInsets.only(top: 150), // Height of top bar
+            padding: const EdgeInsets.only(top: 150),
             child: _buildListArea(),
             ),
 

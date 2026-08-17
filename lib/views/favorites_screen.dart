@@ -32,6 +32,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
   @override
   void _loadFavLigand() async {
     final fav = await FavoritesService.getFavorites();
+    print(fav);
     setState(() {
       _favoritesLigands = fav;
       _filteredFavLigands = fav;
