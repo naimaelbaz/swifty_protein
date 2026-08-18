@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../services/ligand_repository.dart';
 import 'protein_viewer.dart';
+import 'package:dotted_border/dotted_border.dart';
+
 
 class SearchScreen extends StatefulWidget {
   const SearchScreen({super.key});
@@ -53,25 +55,54 @@ class _SearchScreenState extends State<SearchScreen> {
       );
     }
 
-    if (_filteredLigands.isEmpty) {
-      return Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Image.asset(
-              'assets/images/emptyLigandList.png',
-              width: 120,
-              height: 120,
-            ),
-            Text(
-              'No ligands found',
-              style: GoogleFonts.inter(
-                color: const Color(0xFF7A93B5),
-                fontSize: 17,
-                fontWeight: FontWeight.w400,
+    if (_filteredLigands.isEmpty || _allLigands.isEmpty) {
+      return Container(
+        width: double.infinity,
+        height: double.infinity,
+        decoration: BoxDecoration(
+          color: Color(0xFF0F1526),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(22.0),
+          child: Center(
+            child: DottedBorder(
+              options: RoundedRectDottedBorderOptions(
+                color: Color(0xFF00C8B1),
+                strokeWidth: 1,
+                dashPattern: const [5, 3],
+                radius: const Radius.circular(14),
+              ),
+              child: Container(
+                height: 80,
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  color: const Color(0x1F00C8B1),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Padding(
+                      padding: EdgeInsets.only(left: 20, top: 8),
+                      child: Icon(
+                        Icons.scatter_plot,
+                        color: Color(0xFF00C8B1),
+                        size: 35,
+                      ),
+                    ),
+                    Center(
+                        child: Text(
+                      'No ligands matched your search.',
+                      style: GoogleFonts.inter(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w400,
+                          color: Color(0xFF7A93B5)),
+                    ))
+                  ],
+                ),
               ),
             ),
-          ],
+          ),
         ),
       );
     }
@@ -136,97 +167,99 @@ class _SearchScreenState extends State<SearchScreen> {
       backgroundColor: const Color(0xFF030609),
       body: SafeArea(
           child: Stack(
-            children: [
-              Padding(
+        children: [
+          Padding(
             padding: const EdgeInsets.only(top: 150),
             child: _buildListArea(),
-            ),
-
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.all(15.0),
-                  child: Column(
-                    children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Ligands',
-                              style: GoogleFonts.inter(
-                                fontSize: 26,
-                                fontWeight: FontWeight.w700,
-                                color: Colors.white,
+          ),
+          Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              child: Container(
+                color: const Color(0xFF030609),
+                padding: const EdgeInsets.all(15.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Column(children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Ligands',
+                                style: GoogleFonts.inter(
+                                  fontSize: 26,
+                                  fontWeight: FontWeight.w700,
+                                  color: Colors.white,
+                                ),
                               ),
-                            ),
-                            Text(
-                              'RCSB Protein Data Bank',
-                              style: GoogleFonts.jetBrainsMono(
-                                fontSize: 12,
-                                color: const Color(0xFF7A93B5),
+                              Text(
+                                'RCSB Protein Data Bank',
+                                style: GoogleFonts.jetBrainsMono(
+                                  fontSize: 12,
+                                  color: const Color(0xFF7A93B5),
+                                ),
                               ),
-                            ),
-                          ],
-                        ),
-                        Container(
-                          width: 40,
-                          height: 40,
-                          decoration: BoxDecoration(
-                            color: const Color(0xFF0F1526),
-                            borderRadius: BorderRadius.circular(10),
+                            ],
                           ),
-                          child: const Icon(
-                            Icons.menu,
-                            color: Color(0xFF6B84A6),
+                          Container(
+                            width: 40,
+                            height: 40,
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF0F1526),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: const Icon(
+                              Icons.menu,
+                              color: Color(0xFF6B84A6),
+                              size: 20,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 20),
+                      TextField(
+                        controller: _searchController,
+                        cursorColor: const Color(0xFF364D6A),
+                        cursorHeight: 15,
+                        onChanged: _filterLigands,
+                        style: const TextStyle(color: Colors.white),
+                        decoration: InputDecoration(
+                          prefixIcon: const Icon(
+                            Icons.search,
+                            color: Color(0xFF364D6A),
                             size: 20,
                           ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 20),
-                    TextField(
-                      controller: _searchController,
-                      cursorColor: const Color(0xFF364D6A),
-                      cursorHeight: 15,
-                      onChanged: _filterLigands,
-                      style: const TextStyle(color: Colors.white),
-                      decoration: InputDecoration(
-                        prefixIcon: const Icon(
-                          Icons.search,
-                          color: Color(0xFF364D6A),
-                          size: 20,
-                        ),
-                        filled: true,
-                        fillColor: const Color(0xFF0F1526),
-                        hintText: 'Search ligands...',
-                        hintStyle: GoogleFonts.inter(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w400,
-                          color: const Color(0xFF364D6A),
-                        ),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(14),
-                          borderSide: const BorderSide(color: Color(0xFF1E2D46)),
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(14),
-                          borderSide: const BorderSide(
-                              color: Color(0xFF00C8B1), width: 1),
+                          filled: true,
+                          fillColor: const Color(0xFF0F1526),
+                          hintText: 'Search ligands...',
+                          hintStyle: GoogleFonts.inter(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w400,
+                            color: const Color(0xFF364D6A),
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(14),
+                            borderSide:
+                                const BorderSide(color: Color(0xFF1E2D46)),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(14),
+                            borderSide: const BorderSide(
+                                color: Color(0xFF00C8B1), width: 1),
+                          ),
                         ),
                       ),
-                    ),
-                  ]),
+                    ]),
+                  ],
                 ),
-                
-              ],
-            ),
-            ],
-          )
-        ),
+              ))
+        ],
+      )),
     );
   }
 }
