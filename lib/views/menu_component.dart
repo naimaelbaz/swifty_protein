@@ -2,6 +2,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter/material.dart';
 import 'search_screen.dart';
 import 'favorites_screen.dart';
+import 'settings_screen.dart';
 
 class NavigationScreen extends StatefulWidget{
   const NavigationScreen({super.key});
@@ -15,7 +16,9 @@ class _NavigationScreenState extends State<NavigationScreen>{
 
   final List<Widget> _screens = const [
     SearchScreen(),
-    FavoritesScreen()
+    FavoritesScreen(),
+    FavoritesScreen(),
+    SettingsScreen()
   ];
 
   Widget _buildNavItem(IconData icon, String label, int index){
