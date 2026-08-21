@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 // import 'firebase_options.dart';
 import 'views/welcome_screen.dart';
 import 'views/menu_component.dart';
+import 'theme/theme_controller.dart';
 void main() async{
   WidgetsFlutterBinding.ensureInitialized();
   // await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
@@ -15,12 +16,18 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Swifty Protein',
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData.dark(),
-      // home: const ProteinViewer(ligandId: '001'),
-      home: const NavigationScreen(),
+    return ValueListenableBuilder<ThemeMode>(
+      valueListenable: themeNotifier,
+      builder: (context, currentMode, _) {
+        return MaterialApp(
+          title: 'Swifty Protein',
+          debugShowCheckedModeBanner: false,
+          theme: lightTheme,
+          darkTheme: darkTheme,
+          themeMode: currentMode,
+          home: const WelcomeScreen(),
+        );
+      },
     );
   }
 }

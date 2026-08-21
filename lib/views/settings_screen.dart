@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../theme/theme_controller.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -30,7 +31,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
               ),
               const SizedBox(height: 24),
-
               _sectionLabel('DISPLAY'),
               const SizedBox(height: 8),
               _settingsCard(
@@ -61,24 +61,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
                     ),
                     Switch(
-                      value: _isDarkMode,
+                      value: themeNotifier.value == ThemeMode.dark,
                       activeColor: Colors.white,
                       activeTrackColor: const Color(0xFF1D9E75),
                       inactiveTrackColor: const Color(0xFF1E2D46),
-                      onChanged: (value) {
-                        setState(() {
-                          _isDarkMode = value;
-                        });
-                        // TODO: wire this into a real ThemeMode switch
-                        // once a light theme variant exists.
+                      onChanged: (isDark) {
+                        themeNotifier.value =
+                            isDark ? ThemeMode.dark : ThemeMode.light;
                       },
                     ),
                   ],
                 ),
               ),
-
               const SizedBox(height: 24),
-
               _sectionLabel('DATA'),
               const SizedBox(height: 8),
               _settingsCard(
@@ -133,9 +128,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ],
                 ),
               ),
-
               const SizedBox(height: 24),
-
               Container(
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
@@ -156,18 +149,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         Text(
                           'version',
                           style: GoogleFonts.inter(
-                            fontSize: 12,
-                            color:const Color(0xFF4A6482),
-                            height: 1.5
-                          ),
+                              fontSize: 12,
+                              color: const Color(0xFF4A6482),
+                              height: 1.5),
                         ),
                         Text(
                           '1.2.0',
                           style: GoogleFonts.inter(
-                            fontSize: 12,
-                            color: const Color(0xFF4A6482),
-                            height: 1.5
-                          ),
+                              fontSize: 12,
+                              color: const Color(0xFF4A6482),
+                              height: 1.5),
                         )
                       ],
                     )
