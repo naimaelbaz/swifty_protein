@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../views/login_screen.dart';
 import '../views/signup_screen.dart';
 import '../views/loader_screen.dart';
+import '../theme/app_colors.dart';
 
 class WelcomeScreen extends StatefulWidget {
   const WelcomeScreen({super.key});
@@ -28,6 +29,8 @@ class _WelcomeScreenState extends State<WelcomeScreen>
 void didChangeDependencies() {
   super.didChangeDependencies();
   precacheImage(const AssetImage('assets/images/logo.png'), context);
+  precacheImage(const AssetImage('assets/images/background.png'), context);
+  precacheImage(const AssetImage('assets/images/backgroundLight.png'), context);
 }
 
   @override
@@ -38,14 +41,20 @@ void didChangeDependencies() {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).extension<AppColors>()!;
+    final isDark = Theme.of(context).brightness == Brightness.light;
+
+    final backgroundImage = isDark
+        ? 'assets/images/background.png'
+        : 'assets/images/backgroundLight.png';
     return Scaffold(
       body: Stack(
         children: [
           SizedBox.expand(
             child: Container(
-              decoration: const BoxDecoration(
+              decoration:  BoxDecoration(
                 image: DecorationImage(
-                  image: AssetImage('assets/images/background.png'),
+                  image:  AssetImage(backgroundImage) ,
                   fit: BoxFit.cover,
                 ),
               ),
@@ -53,19 +62,19 @@ void didChangeDependencies() {
           ),
 
           // Content on top
-          const MolecularLoader(
-            primaryColor: Color(0xFF00C8B1),
+           MolecularLoader(
+            primaryColor: colors.accent,
           ),
           Container(
-            decoration: const BoxDecoration(
+            decoration:  BoxDecoration(
               gradient: RadialGradient(
                 center: Alignment.center,
-                radius: 1.0,
+                radius: 0.6,
                 colors: [
-                  Color.fromARGB(255, 25, 42, 77),
+                  colors.grad,
                   Color(0x00000000),
                 ],
-                stops: [0.0, 1.0],
+                stops: [0.0, 0.5],
               ),
             ),
             child: SafeArea(
@@ -92,6 +101,7 @@ void didChangeDependencies() {
                         style: GoogleFonts.inter(
                           fontSize: 30,
                           fontWeight: FontWeight.w700,
+                          color: colors.textPrimary,
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -99,7 +109,7 @@ void didChangeDependencies() {
                         'MOLECULAR BIOLOGY PLATFORM',
                         style: GoogleFonts.jetBrainsMono(
                           fontSize: 11,
-                          color: const Color(0xFF7A93B5),
+                          color: colors.textSecondary,
                           fontWeight: FontWeight.w400,
                         ),
                       ),

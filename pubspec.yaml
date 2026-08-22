@@ -75,6 +75,7 @@ flutter:
     - assets/ligands.txt
     - assets/images/ligandLogo.png
     - assets/images/emptyLigandList.png
+    - assets/images/backgroundLight.png
 
   #   - images/a_dot_ham.jpeg
 

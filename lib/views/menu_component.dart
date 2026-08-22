@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'search_screen.dart';
 import 'favorites_screen.dart';
 import 'settings_screen.dart';
+import '../theme/app_colors.dart';
+
 
 class NavigationScreen extends StatefulWidget{
   const NavigationScreen({super.key});
@@ -22,8 +24,9 @@ class _NavigationScreenState extends State<NavigationScreen>{
   ];
 
   Widget _buildNavItem(IconData icon, String label, int index){
+    final colors = Theme.of(context).extension<AppColors>()!;
     final isActive = _selectedIndex == index;
-    final color = isActive ? const Color(0xFF5DCAA5) : const Color(0xFF364D6A);
+    final color = isActive ? colors.accent : colors.secondary;
 
     return GestureDetector(
       onTap: () => setState(() => _selectedIndex = index),
@@ -38,6 +41,7 @@ class _NavigationScreenState extends State<NavigationScreen>{
   }
 
   Widget build(BuildContext context){
+    final colors = Theme.of(context).extension<AppColors>()!;
     return Scaffold(
       body: _screens[_selectedIndex],
       bottomNavigationBar: Container(
@@ -45,10 +49,10 @@ class _NavigationScreenState extends State<NavigationScreen>{
         width: double.infinity,
         height: 65,
         decoration: BoxDecoration(
-          color: Color(0xFF0F1526),
+          color: colors.surface,
           border: Border(
             top: BorderSide(
-              color: Color(0xFF1E2D46),
+              color: colors.border,
               width: 1,
             )
           ),
