@@ -4,6 +4,8 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'login_screen.dart';
 // import 'search_screen.dart';
 import 'menu_component.dart';
+import '../theme/app_colors.dart';
+
 
 class SignupScreen extends StatefulWidget {
   const SignupScreen({super.key});
@@ -28,19 +30,27 @@ class _SignupScreenState extends State<SignupScreen> {
 
   @override
   Widget build(BuildContext context) {
+     final colors = Theme.of(context).extension<AppColors>()!;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    final RadialGradient centerGradient = 
+        RadialGradient(
+          center: Alignment.center,
+          radius: 1.0,
+          colors: [
+            isDark
+                ? const Color.fromARGB(255, 33, 56, 104)
+                : const Color.fromARGB(255, 165, 219, 232),
+            (isDark ? const Color(0xFF0D1629) : const Color(0xFFE4EEF9))
+                .withValues(alpha: 0.0),
+          ],
+          stops: const [0.0, 1.0],
+        );
     return Scaffold(
-      backgroundColor: const Color(0xFF030609),
+      backgroundColor: colors.background,
       body: Container(
-        decoration: const BoxDecoration(
-          gradient: RadialGradient(
-            center: Alignment.topCenter,
-            radius: 1.8,
-            colors: [
-              Color.fromARGB(255, 20, 33, 62),
-              Color(0x00000000),
-            ],
-            stops: [0.0, 1.0],
-          ),
+        decoration:  BoxDecoration(
+          gradient: centerGradient
         ),
         child: SingleChildScrollView(
           child: SafeArea(
@@ -60,12 +70,13 @@ class _SignupScreenState extends State<SignupScreen> {
                     style: GoogleFonts.inter(
                       fontSize: 24,
                       fontWeight: FontWeight.w700,
+                      color: colors.textPrimary
                     ),
                   ),
                   Text('Swifty Protein · RCSB PDB',
                       style: GoogleFonts.inter(
                         fontSize: 13,
-                        color: Color(0xFF7A93B5),
+                        color: colors.textSecondary,
                         fontWeight: FontWeight.w400,
                       )),
                   const SizedBox(height: 32),
@@ -74,18 +85,18 @@ class _SignupScreenState extends State<SignupScreen> {
                       Container(
                         padding: EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: Color(0x1FFF4668),
+                          color: colors.errorMsg.withValues(alpha: colors.transparent),
                           borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: Color(0xFFFF4668)),
+                          border: Border.all(color: colors.errorMsg),
                         ),
                         child: Row(
                           children: [
-                            Icon(Icons.error, color: Colors.red),
+                            Icon(Icons.error, color: colors.errorMsg),
                             SizedBox(width: 8),
                             Expanded(
                               child: Text(
                                 _errorMessage!,
-                                style: TextStyle(color: Colors.red),
+                                style: TextStyle(color: colors.errorMsg),
                               ),
                             ),
                           ],
@@ -99,30 +110,30 @@ class _SignupScreenState extends State<SignupScreen> {
                         Text('EMAIL',
                             style: GoogleFonts.inter(
                                 fontSize: 11,
-                                color: Color(0xFF7A93B5),
+                                color: colors.textSecondary,
                                 fontWeight: FontWeight.w700)),
                         SizedBox(height: 6),
                         TextField(
                           controller: _emailController,
-                          cursorColor: const Color(0xFF00C8B1),
+                          cursorColor: colors.accent,
                           cursorHeight: 15,
                           cursorRadius: Radius.circular(5),
                           decoration: InputDecoration(
                             filled: true,
-                            fillColor: Color(0xFF1B2438),
+                            fillColor: colors.fillColor,
                             hintText: 'example@gmail.com',
                             hintStyle: GoogleFonts.inter(
-                                color: Color(0xFF364D6A),
+                                color: colors.secondary,
                                 fontSize: 13,
                                 fontWeight: FontWeight.w400),
                             enabledBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
-                              borderSide: BorderSide(color: Color(0xFF1E2D46)),
+                              borderSide: BorderSide(color: colors.border),
                             ),
                             focusedBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
-                              borderSide: const BorderSide(
-                                  color: Color(0xFF00C8B1),
+                              borderSide:  BorderSide(
+                                  color: colors.accent,
                                   width: 1),
                             ),
                           ),
@@ -135,31 +146,31 @@ class _SignupScreenState extends State<SignupScreen> {
                       Text('PASSWORD',
                           style: GoogleFonts.inter(
                               fontSize: 11,
-                              color: Color(0xFF7A93B5),
+                              color: colors.textSecondary,
                               fontWeight: FontWeight.w700)),
                       SizedBox(height: 6),
                       TextField(
                         controller: _passwordController,
                         obscureText: true,
-                        cursorColor: const Color(0xFF00C8B1),
+                        cursorColor: colors.accent,
                         cursorHeight: 15,
                         cursorRadius: Radius.circular(5),
                         decoration: InputDecoration(
                           filled: true,
-                          fillColor: Color(0xFF1B2438),
+                          fillColor: colors.fillColor,
                           hintText: 'Enter password',
                           hintStyle: GoogleFonts.inter(
-                              color: Color(0xFF364D6A),
+                              color: colors.secondary,
                               fontSize: 13,
                               fontWeight: FontWeight.w400),
                           enabledBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
-                            borderSide: BorderSide(color: Color(0xFF1E2D46)),
+                            borderSide: BorderSide(color: colors.border),
                           ),
                           focusedBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
-                            borderSide: const BorderSide(
-                                color: Color(0xFF00C8B1),
+                            borderSide: BorderSide(
+                                color: colors.accent,
                                 width: 1), // teal on focus instead of purple
                           ),
                         ),
@@ -173,31 +184,31 @@ class _SignupScreenState extends State<SignupScreen> {
                       Text('CONFIRM PASSWORD',
                           style: GoogleFonts.inter(
                               fontSize: 11,
-                              color: Color(0xFF7A93B5),
+                              color: colors.textSecondary,
                               fontWeight: FontWeight.w700)),
                       SizedBox(height: 6),
                       TextField(
                         controller: _confirmPasswordController,
                         obscureText: true,
-                        cursorColor: const Color(0xFF00C8B1),
+                        cursorColor: colors.accent,
                         cursorHeight: 15,
                         cursorRadius: Radius.circular(5),
                         decoration: InputDecoration(
                           filled: true,
-                          fillColor: Color(0xFF1B2438),
+                          fillColor: colors.fillColor,
                           hintText: 'confirm password',
                           hintStyle: GoogleFonts.inter(
-                              color: Color(0xFF364D6A),
+                              color: colors.secondary,
                               fontSize: 13,
                               fontWeight: FontWeight.w400),
                           enabledBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
-                            borderSide: BorderSide(color: Color(0xFF1E2D46)),
+                            borderSide: BorderSide(color: colors.border),
                           ),
                           focusedBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
-                            borderSide: const BorderSide(
-                                color: Color(0xFF00C8B1),
+                            borderSide: BorderSide(
+                                color: colors.accent,
                                 width: 1),
                           ),
                         ),
@@ -277,7 +288,7 @@ class _SignupScreenState extends State<SignupScreen> {
                         }
                       },
                       style: ElevatedButton.styleFrom(
-                          backgroundColor: Color(0xFF00C8B1),
+                          backgroundColor: colors.accent,
                           foregroundColor: Colors.white,
                           padding: const EdgeInsets.symmetric(vertical: 18),
                           shape: RoundedRectangleBorder(
@@ -286,7 +297,7 @@ class _SignupScreenState extends State<SignupScreen> {
                         'Create Account',
                         style: GoogleFonts.inter(
                           fontSize: 14,
-                          color: Color(0xFFFFFFFF),
+                          color: colors.textPrimary,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -299,7 +310,7 @@ class _SignupScreenState extends State<SignupScreen> {
                        Text('Already have an account?', 
                       style: GoogleFonts.inter(
                         fontSize: 13,
-                        color: Color(0xFF7A93B5),
+                        color: colors.textSecondary,
                         fontWeight: FontWeight.w400,
                       )),
                       TextButton(
@@ -311,12 +322,13 @@ class _SignupScreenState extends State<SignupScreen> {
                           );
                         },
                         style: TextButton.styleFrom(
+                          foregroundColor: colors.accent,
                           overlayColor: Colors.transparent,
                         ),
                         child: Text('Login',
                             style: GoogleFonts.inter(
                               fontSize: 13,
-                              color: Color(0xFF00C8B1),
+                              color: colors.accent,
                               fontWeight: FontWeight.w700,
                             )),
                       ),

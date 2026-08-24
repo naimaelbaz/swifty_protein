@@ -76,7 +76,7 @@ class _SearchScreenState extends State<SearchScreen> {
                 height: 80,
                 width: double.infinity,
                 decoration: BoxDecoration(
-                  color: colors.accent.withValues(alpha: 0.12),
+                  color: colors.accent.withValues(alpha: colors.transparent),
                   borderRadius: BorderRadius.circular(14),
                 ),
                 child: Column(
@@ -123,7 +123,7 @@ class _SearchScreenState extends State<SearchScreen> {
               width: 35,
               height: 35,
               decoration: BoxDecoration(
-                color: colors.accent.withValues(alpha: 0.12),
+                color: colors.accent.withValues(alpha: colors.transparent),
                 borderRadius: BorderRadius.circular(8),
                 border: Border.all(color: colors.border, width: 1)
               ),

@@ -2,25 +2,33 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'signup_screen.dart';
 import 'login_screen.dart';
+import '../theme/app_colors.dart';
 
 class FingerprintScreen extends StatelessWidget {
   const FingerprintScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).extension<AppColors>()!;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final RadialGradient centerGradient = 
+        RadialGradient(
+          center: Alignment.topCenter,
+          radius: 1.8,
+          colors: [
+            isDark
+                ? const Color.fromARGB(255, 33, 56, 104)
+                : const Color.fromARGB(255, 165, 219, 232),
+            (isDark ? const Color(0xFF0D1629) : const Color(0xFFE4EEF9))
+                .withValues(alpha: 0.0),
+          ],
+          stops: const [0.0, 1.0],
+        );
     return Scaffold(
-      backgroundColor: const Color(0xFF030609),
+      backgroundColor: colors.background,
       body: Container(
-          decoration: const BoxDecoration(
-            gradient: RadialGradient(
-              center: Alignment.topCenter,
-              radius: 1.8,
-              colors: [
-                Color.fromARGB(255, 20, 33, 62),
-                Color(0x00000000),
-              ],
-              stops: [0.0, 1.0],
-            ),
+          decoration:  BoxDecoration(
+            gradient: centerGradient,
           ),
           child: SafeArea(
         child: Padding(
@@ -41,7 +49,7 @@ class FingerprintScreen extends StatelessWidget {
                 style: GoogleFonts.inter(
                   fontSize: 26,
                   fontWeight: FontWeight.w700,
-                  color: Colors.white,
+                  color: colors.textPrimary,
                 ),
               ),
               const SizedBox(height: 4),
@@ -49,7 +57,7 @@ class FingerprintScreen extends StatelessWidget {
                 'Swifty Protein · RCSB PDB',
                 style: GoogleFonts.inter(
                   fontSize: 13,
-                  color: const Color(0xFF7A93B5),
+                  color: colors.textSecondary,
                 ),
               ),
 
@@ -64,17 +72,17 @@ class FingerprintScreen extends StatelessWidget {
                   width: 110,
                   height: 110,
                   decoration: BoxDecoration(
-                    color: const Color(0x1F00C8B1),
+                    color: colors.accent.withValues(alpha: colors.transparent),
                     shape: BoxShape.circle,
                     border: Border.all(
-                      color: const Color(0xFF00C8B1),
+                      color: colors.accent,
                       width: 1.5,
                     ),
                   ),
-                  child: const Icon(
+                  child:  Icon(
                     Icons.fingerprint,
                     size: 57,
-                    color: Color(0xFF00C8B1),
+                    color: colors.accent,
                   ),
                 ),
               ),
@@ -85,7 +93,7 @@ class FingerprintScreen extends StatelessWidget {
                 style: GoogleFonts.inter(
                   fontSize: 17,
                   fontWeight: FontWeight.w600,
-                  color: Colors.white,
+                  color: colors.textPrimary,
                 ),
               ),
               const SizedBox(height: 4),
@@ -93,7 +101,7 @@ class FingerprintScreen extends StatelessWidget {
                 'Use your fingerprint to sign in',
                 style: GoogleFonts.inter(
                   fontSize: 13,
-                  color: const Color(0xFF7A93B5),
+                  color: colors.textSecondary,
                 ),
               ),
 
@@ -101,15 +109,15 @@ class FingerprintScreen extends StatelessWidget {
 
               Row(
                 children: [
-                  Expanded(child: Divider(color: Color(0xFF1E2D46))),
+                  Expanded(child: Divider(color: colors.border)),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 12),
                     child: Text(
                       'OR',
-                      style: TextStyle(color: Color(0xFF1E2D46), fontSize: 13, fontWeight: FontWeight.w600),
+                      style: TextStyle(color: colors.border, fontSize: 13, fontWeight: FontWeight.w600),
                     ),
                   ),
-                  Expanded(child: Divider(color: Color(0xFF1E2D46))),
+                  Expanded(child: Divider(color: colors.border)),
                 ],
               ),
 
@@ -129,7 +137,7 @@ class FingerprintScreen extends StatelessWidget {
                   style: OutlinedButton.styleFrom(
                     backgroundColor: Colors.transparent,
                     foregroundColor: Colors.white,
-                    side: BorderSide(color: Color(0xFF1E2D46)),
+                    side: BorderSide(color: colors.border),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
@@ -137,7 +145,7 @@ class FingerprintScreen extends StatelessWidget {
                   child:  Text('Sign in with password', 
                   style: GoogleFonts.inter(
                       fontSize: 14,
-                      color: Color(0xFF7A93B5),
+                      color: colors.textSecondary,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -151,7 +159,7 @@ class FingerprintScreen extends StatelessWidget {
                 children: [
                   Text(
                     'New to Swifty Protein? ',
-                    style: TextStyle(color: Color(0xFF364D6A)),
+                    style: TextStyle(color: colors.secondary),
                   ),
                   TextButton(
                     onPressed: () {
@@ -162,7 +170,7 @@ class FingerprintScreen extends StatelessWidget {
                       );
                     },
                     style: TextButton.styleFrom(
-                      foregroundColor: const Color(0xFF00C8B1),
+                      foregroundColor:  colors.accent,
                       padding: EdgeInsets.zero,
                     ),
                     child: const Text('Create account'),

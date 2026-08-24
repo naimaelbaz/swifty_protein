@@ -26,12 +26,13 @@ class _WelcomeScreenState extends State<WelcomeScreen>
   }
 
   @override
-void didChangeDependencies() {
-  super.didChangeDependencies();
-  precacheImage(const AssetImage('assets/images/logo.png'), context);
-  precacheImage(const AssetImage('assets/images/background.png'), context);
-  precacheImage(const AssetImage('assets/images/backgroundLight.png'), context);
-}
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    precacheImage(const AssetImage('assets/images/logo.png'), context);
+    precacheImage(const AssetImage('assets/images/background.png'), context);
+    precacheImage(
+        const AssetImage('assets/images/backgroundLight.png'), context);
+  }
 
   @override
   void dispose() {
@@ -42,19 +43,32 @@ void didChangeDependencies() {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<AppColors>()!;
-    final isDark = Theme.of(context).brightness == Brightness.light;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     final backgroundImage = isDark
         ? 'assets/images/background.png'
         : 'assets/images/backgroundLight.png';
+    final RadialGradient centerGradient = 
+        RadialGradient(
+          center: Alignment.center,
+          radius: 1.0,
+          colors: [
+            isDark
+                ? const Color.fromARGB(255, 33, 56, 104)
+                : const Color.fromARGB(255, 165, 219, 232),
+            (isDark ? const Color(0xFF0D1629) : const Color(0xFFE4EEF9))
+                .withValues(alpha: 0.0),
+          ],
+          stops: const [0.0, 1.0],
+        );
     return Scaffold(
       body: Stack(
         children: [
           SizedBox.expand(
             child: Container(
-              decoration:  BoxDecoration(
+              decoration: BoxDecoration(
                 image: DecorationImage(
-                  image:  AssetImage(backgroundImage) ,
+                  image: AssetImage(backgroundImage),
                   fit: BoxFit.cover,
                 ),
               ),
@@ -62,20 +76,12 @@ void didChangeDependencies() {
           ),
 
           // Content on top
-           MolecularLoader(
+          MolecularLoader(
             primaryColor: colors.accent,
           ),
           Container(
-            decoration:  BoxDecoration(
-              gradient: RadialGradient(
-                center: Alignment.center,
-                radius: 0.6,
-                colors: [
-                  colors.grad,
-                  Color(0x00000000),
-                ],
-                stops: [0.0, 0.5],
-              ),
+            decoration: BoxDecoration(
+              gradient: centerGradient,
             ),
             child: SafeArea(
               child: Padding(
@@ -120,7 +126,6 @@ void didChangeDependencies() {
             ),
           ),
         ],
-         
       ),
     );
   }
