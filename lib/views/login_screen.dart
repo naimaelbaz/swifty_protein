@@ -33,7 +33,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
     final RadialGradient centerGradient = 
         RadialGradient(
-          center: Alignment.center,
+          center: Alignment.topCenter,
           radius: 1.0,
           colors: [
             isDark

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../views/fingerprint_screen.dart';
+import '../views/onboarding_screen.dart';
 
 class MolecularLoader extends StatefulWidget {
   final Color primaryColor;
@@ -21,20 +23,32 @@ class _MolecularLoaderState extends State<MolecularLoader>
   void initState() {
     super.initState();
 
-    // 1. Adjusted Duration (e.g., 5000ms = 5 seconds for a smoother, slower load)
     _controller = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 4000),
     );
 
-    // 2. Smooth navigation callback without UI freeze
-   _controller.addStatusListener((status)  {
-  if (status == AnimationStatus.completed) {
+    _controller.addStatusListener((status) {
+      if (status == AnimationStatus.completed) {
+        _navigateNext();
+      }
+    });
+
+    _controller.forward();
+  }
+
+  Future<void> _navigateNext() async {
+    final prefs = await SharedPreferences.getInstance();
+    final hasSeenOnboarding = prefs.getBool('has_seen_onboarding') ?? false;
+
     if (!mounted) return;
+
     Navigator.of(context).pushReplacement(
       PageRouteBuilder(
         pageBuilder: (context, animation, secondaryAnimation) =>
-            const FingerprintScreen(),
+            hasSeenOnboarding
+                ? const FingerprintScreen()
+                : const OnboardingScreen(),
         transitionsBuilder: (context, animation, secondaryAnimation, child) {
           return FadeTransition(
             opacity: animation,
@@ -43,10 +57,6 @@ class _MolecularLoaderState extends State<MolecularLoader>
         },
       ),
     );
-  }
-});
-
-    _controller.forward();
   }
 
   @override
