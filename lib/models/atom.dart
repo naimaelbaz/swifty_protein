@@ -13,6 +13,16 @@ class Atom {
     required this.z,
   });
 
+  factory Atom.fromJson(Map<String, dynamic> json) {
+    return Atom(
+      id: json['id'] ?? '',
+      element: json['element'] ?? '',
+      x: (json['x'] ?? 0).toDouble(),
+      y: (json['y'] ?? 0).toDouble(),
+      z: (json['z'] ?? 0).toDouble(),
+    );
+  }
+
   Map<String, dynamic> toJson() => {
         'id': id,
         'element': element,

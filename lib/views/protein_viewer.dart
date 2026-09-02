@@ -1,15 +1,13 @@
-import 'dart:async';
-import 'dart:convert';
-import 'package:flutter/foundation.dart';
+// import 'dart:nativewrappers/_internal/vm/lib/ffi_patch.dart';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:swifty_protain/models/atom.dart';
 import 'package:webview_flutter/webview_flutter.dart';
-
-// Imports required for Flutter Web IFrame support
-import 'dart:ui_web' as ui_web;
-import 'dart:html' as html;
-
-import '../models/ligand.dart';
 import '../services/cif_parser.dart';
+
+import 'package:google_fonts/google_fonts.dart';
+import 'dart:convert';
 
 class ProteinViewer extends StatefulWidget {
   final String ligandId;
@@ -20,114 +18,304 @@ class ProteinViewer extends StatefulWidget {
 }
 
 class _ProteinViewerState extends State<ProteinViewer> {
-  WebViewController? _mobileController;
-  late final String _viewType;
-  bool _isLoading = true;
-  String? _errorMessage;
+  late final WebViewController _controller;
+  bool _loading = true;
+  String? _error;
+
+  String _selectedStyle = 'ballStick';
+  Atom? _selectedAtom;
+
+  final Map<String, String> _styles = const {
+    'ballStick': 'Ball·Stick',
+    'sphere': 'Space-Fill',
+    'line': 'Wireframe',
+    'stick': 'Stick',
+  };
+
+  final Map<String, String> _atomStyles = const {
+    'N': 'Nitrogen',
+    'C': 'Carbon',
+    'O': 'Oxygen',
+    'S': 'Sulfur',
+    'H': 'Hydrogen',
+    'P': 'Phosphorus',
+    'F': 'Fluorine',
+    'Cl': 'Chlorine',
+    'Br': 'Bromine',
+    'I': 'Iodine',
+    'FE': 'Iron',
+    'ZN': 'Zinc',
+  };
 
   @override
   void initState() {
     super.initState();
-    _viewType = 'iframe-3dmol-${widget.ligandId}';
-
-    if (kIsWeb) {
-      _initWebIFrame();
-    } else {
-      _initMobileWebView();
-    }
-  }
-
-  // --- WEB INITIALIZATION ---
-  void _initWebIFrame() {
-    // Register the IFrame element for Chrome/Web platform
-    ui_web.platformViewRegistry.registerViewFactory(_viewType, (int viewId) {
-      final iframe = html.IFrameElement()
-        ..style.width = '100%'
-        ..style.height = '100%'
-        ..style.border = 'none'
-        ..src = 'assets/assets/viewer.html';
-
-      iframe.onLoad.listen((_) async {
-        await _fetchAndSendLigandWeb(iframe);
-      });
-
-      return iframe;
-    });
-
-    setState(() => _isLoading = false);
-  }
-
-  Future<void> _fetchAndSendLigandWeb(html.IFrameElement iframe) async {
-    try {
-      final Ligand ligand = await CifParser.parse(widget.ligandId);
-      
-      // Send message to IFrame window on Web
-      iframe.contentWindow?.postMessage(ligand.toRawJson(), '*');
-
-      if (mounted) setState(() => _isLoading = false);
-    } catch (e) {
-      if (mounted) {
-        setState(() {
-          _isLoading = false;
-          _errorMessage = 'Failed to load ligand ${widget.ligandId}';
-        });
-      }
-    }
-  }
-
-  // --- MOBILE INITIALIZATION ---
-  void _initMobileWebView() {
-    _mobileController = WebViewController()
+    _controller = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
-      ..loadFlutterAsset('assets/viewer.html')
-      ..setOnConsoleMessage((message) => debugPrint('JS Console: ${message.message}'))
+      ..setBackgroundColor(const Color(0xFF121212))
+      ..enableZoom(false)
       ..setNavigationDelegate(
         NavigationDelegate(
-          onPageFinished: (_) => _fetchAndSendLigandMobile(),
+          onPageFinished: (_) =>
+              Future.delayed(const Duration(milliseconds: 500), _loadLigand),
+          onWebResourceError: (e) => setState(() {
+            _error = 'WebView error';
+            _loading = false;
+          }),
         ),
+      )
+      ..addJavaScriptChannel(
+        'AtomClickChannel',
+        onMessageReceived: (message) {
+          final data = jsonDecode(message.message);
+          if (!mounted) return;
+          if (data['background'] == true) {
+            setState(() {
+              _selectedAtom = null;
+            });
+            return;
+          }else {
+            setState(() {
+              _selectedAtom = Atom.fromJson(data);
+            });
+          }
+        },
       );
+    _loadViewer();
   }
 
-  Future<void> _fetchAndSendLigandMobile() async {
+  Future<void> _loadViewer() async {
     try {
-      final Ligand ligand = await CifParser.parse(widget.ligandId);
-      final String safeJsonString = jsonEncode(ligand.toRawJson());
-      
-      await _mobileController?.runJavaScript('window.renderLigand($safeJsonString);');
-
-      if (mounted) setState(() => _isLoading = false);
+      final html = await rootBundle.loadString('assets/viewer.html');
+      await _controller.loadHtmlString(html);
     } catch (e) {
-      if (mounted) {
-        setState(() {
-          _isLoading = false;
-          _errorMessage = 'Failed to load ligand ${widget.ligandId}';
-        });
-      }
+      setState(() {
+        _error = 'Failed to load viewer';
+        _loading = false;
+      });
     }
+  }
+
+  Future<void> _loadLigand() async {
+    try {
+      final ligand = await CifParser.parse(widget.ligandId);
+      await _controller.runJavaScript('''
+        window.renderLigand(${ligand.toRawJson()});
+      ''');
+      if (mounted) setState(() => _loading = false);
+    } catch (e) {
+      setState(() {
+        _error = 'Failed to load ligand';
+        _loading = false;
+      });
+    }
+  }
+
+  void _onStyleSelected(String styleKey) {
+    setState(() => _selectedStyle = styleKey);
+    _controller.runJavaScript("window.setRenderStyle('$styleKey')");
   }
 
   @override
-Widget build(BuildContext context) {
-  return Scaffold(
-    body: Stack(
-      children: [
-        // Ensure webview fills the full available screen area
-        Positioned.fill(
-          child: kIsWeb
-              ? HtmlElementView(viewType: _viewType)
-              : WebViewWidget(controller: _mobileController!),
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text('${widget.ligandId}',
+                style: GoogleFonts.inter(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 17)),
+            Row(
+              children: [
+                Icon(Icons.star_outline_rounded,
+                    color: Colors.yellow.shade700, size: 25),
+                const SizedBox(width: 8),
+                Icon(Icons.share, color: Colors.white70, size: 25),
+                const SizedBox(width: 8),
+                Icon(Icons.settings, color: Colors.white70, size: 25),
+              ],
+            ),
+          ],
         ),
-        if (_isLoading)
-          const Center(child: CircularProgressIndicator()),
-        if (_errorMessage != null)
-          Center(
-            child: Text(
-              _errorMessage!,
-              style: const TextStyle(color: Colors.red, fontSize: 16),
+        backgroundColor: const Color(0xFF060b18),
+        leading: Container(
+          margin: const EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            color: const Color(0xFF191E2A),
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+          ),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(8),
+            onTap: () => Navigator.of(context).pop(),
+            child: const Padding(
+              padding: EdgeInsets.all(6),
+              child: Icon(Icons.arrow_back_ios_rounded, size: 18),
             ),
           ),
-      ],
-    ),
-  );
-}
+        ),
+      ),
+      body: GestureDetector(
+        behavior:
+            HitTestBehavior.translucent, // detects taps even on "empty" space
+        onTap: () {
+          if (_selectedAtom != null) {
+            setState(() {
+              _selectedAtom = null;
+            });
+          }
+        },
+        child: Stack(
+          children: [
+            WebViewWidget(controller: _controller),
+            if (_loading) _buildLoading(),
+            if (_error != null) _buildError(),
+            if (_selectedAtom != null) _buildAtomInfo(),
+            Positioned(
+              left: 16,
+              // right: 16,
+              bottom: 1,
+              child: SafeArea(
+                child: Container(
+                  alignment: Alignment.center,
+                  padding: const EdgeInsets.all(2),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF121620),
+                    borderRadius: BorderRadius.circular(16),
+                    border:
+                        Border.all(color: Colors.white.withValues(alpha: 0.08)),
+                  ),
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      children: _styles.entries.map((entry) {
+                        final isSelected = _selectedStyle == entry.key;
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 2),
+                          child: GestureDetector(
+                            onTap: () => _onStyleSelected(entry.key),
+                            child: AnimatedContainer(
+                              duration: const Duration(milliseconds: 200),
+                              curve: Curves.easeInOut,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 10,
+                              ),
+                              decoration: BoxDecoration(
+                                color: isSelected
+                                    ? const Color(0xFF16B294)
+                                    : Colors.transparent,
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Text(
+                                entry.value,
+                                style: TextStyle(
+                                  color: isSelected
+                                      ? Colors.white
+                                      : const Color(0xFF8A94A6),
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                          ),
+                        );
+                      }).toList(),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildAtomInfo() {
+    return Positioned(
+        top: 16,
+        right: 15,
+        child: Container(
+          alignment: Alignment.center,
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            color: const Color(0xFF0E1527),
+            borderRadius: BorderRadius.circular(12),
+            border:
+                Border.all(color: Color(0xFF4B8EF5).withValues(alpha: 0.40)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text("${_selectedAtom?.element}",
+                  style: GoogleFonts.jetBrainsMono(
+                      color: Color(0xFF4B8EF5),
+                      fontWeight: FontWeight.bold,
+                      fontSize: 17)),
+              Text("${_atomStyles[_selectedAtom?.element ?? ''] ?? 'Unknown'}",
+                  style: GoogleFonts.jetBrainsMono(
+                      color: Color(0xFF7A93B5), fontSize: 11)),
+              const SizedBox(height: 7),
+              Text("x: ${_selectedAtom?.x ?? 0}",
+                  style: GoogleFonts.jetBrainsMono(
+                      color: Color(0xFF364D6A), fontSize: 10)),
+              Text("y: ${_selectedAtom?.y ?? 0}",
+                  style: GoogleFonts.jetBrainsMono(
+                      color: Color(0xFF364D6A), fontSize: 10)),
+              Text("z: ${_selectedAtom?.z ?? 0}",
+                  style: GoogleFonts.jetBrainsMono(
+                      color: Color(0xFF364D6A), fontSize: 10)),
+            ],
+          ),
+        ));
+  }
+
+  Widget _buildLoading() => const Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            CircularProgressIndicator(color: Colors.blue),
+            SizedBox(height: 16),
+            Text('Loading molecule...',
+                style: TextStyle(color: Colors.white70)),
+          ],
+        ),
+      );
+
+  Widget _buildError() => Center(
+        child: Container(
+          padding: const EdgeInsets.all(20),
+          margin: const EdgeInsets.all(32),
+          decoration: BoxDecoration(
+            color: Colors.red.shade900,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.error_outline, color: Colors.red, size: 48),
+              const SizedBox(height: 12),
+              Text(_error!,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: Colors.white, fontSize: 14)),
+              const SizedBox(height: 16),
+              ElevatedButton(
+                onPressed: () {
+                  setState(() {
+                    _error = null;
+                    _loading = true;
+                  });
+                  _loadViewer();
+                },
+                child: const Text('Retry'),
+              ),
+            ],
+          ),
+        ),
+      );
 }
