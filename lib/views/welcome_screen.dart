@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import '../views/login_screen.dart';
-import '../views/signup_screen.dart';
 import '../views/loader_screen.dart';
 import '../theme/app_colors.dart';
 

@@ -32,35 +32,6 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
 
   void _loadFavLigand() async {
     final fav = await FavoritesService.getFavorites();
-    // final fav = [
-    //   '1B0',
-    //   '1C5',
-    //   '1CO',
-    //   '1CY',
-    //   '1E2',
-    //   '1H2',
-    //   '1H3',
-    //   '1CO',
-    //   '1CY',
-    //   '1E2',
-    //   '1H2',
-    //   '1H3',
-    //   '1CO',
-    //   '1CY',
-    //   '1E2',
-    //   '1H2',
-    //   '1H3',
-    //   '1CO',
-    //   '1CY',
-    //   '1E2',
-    //   '1H2',
-    //   '1H3',
-    //   '1CO',
-    //   '1CY',
-    //   '1E2',
-    //   '1H2',
-    //   '1H3'
-    // ];
     print(fav);
     setState(() {
       _favoritesLigands = fav;
@@ -198,7 +169,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
         child: Stack(
           children: [
             Padding(
-              padding: const EdgeInsets.only(top: 150),
+              padding: const EdgeInsets.only(top: 165),
               child: _buildListArea(colors),
             ),
             Positioned(

@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../theme/app_colors.dart';
 import 'fingerprint_screen.dart';
+import '../services/lifecycle_guard.dart';
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
@@ -60,7 +61,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
     if (!mounted) return;
     Navigator.of(context).pushReplacement(
-      MaterialPageRoute(builder: (context) => const FingerprintScreen()),
+      MaterialPageRoute(
+        builder: (context) => const LifecycleGuard(child: FingerprintScreen()),   // <- wrapped
+      ),
     );
   }
 

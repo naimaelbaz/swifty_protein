@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../services/ligand_repository.dart';
-import 'protein_viewer.dart';
+// import 'protein_viewer.dart';
+import '../services/favorites_service.dart';
 import 'package:dotted_border/dotted_border.dart';
 import '../theme/app_colors.dart';
 
@@ -18,6 +19,7 @@ class _SearchScreenState extends State<SearchScreen> {
   List<String> _allLigands = [];
   List<String> _filteredLigands = [];
   bool _isLoading = true;
+  Set<String> _favoriteIds = {};
 
   @override
   void initState() {
@@ -33,9 +35,11 @@ class _SearchScreenState extends State<SearchScreen> {
 
   Future<void> _loadLigands() async {
     final ids = await loadLigandIds();
+    final favorites = await FavoritesService.getFavorites();
     setState(() {
       _allLigands = ids;
       _filteredLigands = ids;
+      _favoriteIds = favorites.toSet();
       _isLoading = false;
     });
   }
@@ -111,6 +115,7 @@ class _SearchScreenState extends State<SearchScreen> {
       itemCount: _filteredLigands.length,
       itemBuilder: (context, index) {
         final ligandId = _filteredLigands[index];
+        final isFavorite = _favoriteIds.contains(ligandId); 
         return Container(
           decoration:  BoxDecoration(
             border: Border(
@@ -142,19 +147,30 @@ class _SearchScreenState extends State<SearchScreen> {
                 fontWeight: FontWeight.w500,
               ),
             ),
-            trailing: Icon(
-              Icons.chevron_right,
-              color: colors.secondary,
-              size: 20,
+            trailing: IconButton(
+              icon: Icon(
+                isFavorite ? Icons.star_rounded : Icons.star_border_rounded,
+                color: isFavorite ? Color(0xFFEF9F27) : colors.secondary,
+              ),
+              onPressed: () {
+                setState(() {
+                  if (_favoriteIds.contains(ligandId)) {
+                    _favoriteIds.remove(ligandId);
+                  } else {
+                    _favoriteIds.add(ligandId);
+                  }
+                });
+                FavoritesService.toggleFavorite(ligandId);
+              },
             ),
             onTap: () {
               // Navigate to the ProteinViewer screen with the selected ligandId
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => ProteinViewer(ligandId: ligandId),
-                ),
-              );
+              // Navigator.push(
+              //   context,
+              //   MaterialPageRoute(
+              //     builder: (context) => ProteinViewer(ligandId: ligandId),
+              //   ),
+              // );
             },
           ),
         );
@@ -171,7 +187,7 @@ class _SearchScreenState extends State<SearchScreen> {
           child: Stack(
         children: [
           Padding(
-            padding: const EdgeInsets.only(top: 150),
+            padding: const EdgeInsets.only(top: 165),
             child: _buildListArea(colors),
           ),
           Positioned(

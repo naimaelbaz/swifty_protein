@@ -10,33 +10,37 @@ class LifecycleGuard extends StatefulWidget {
   State<LifecycleGuard> createState() => _LifecycleGuardState();
 }
 
-class _LifecycleGuardState extends State<LifecycleGuard>
-    with WidgetsBindingObserver {
-  bool _isFirstResume = true;
+class _LifecycleGuardState extends State<LifecycleGuard> {
+  late final AppLifecycleListener _listener;
+  bool _wasBackgrounded = false;
+  bool _isFirstEvent = true;
 
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addObserver(this);
+    _listener = AppLifecycleListener(
+      onHide: () => _wasBackgrounded = true,
+      onPause: () => _wasBackgrounded = true,
+      onShow: _handlePossibleReturn,
+      onResume: _handlePossibleReturn,
+    );
+  }
+
+  void _handlePossibleReturn() {
+    if (_isFirstEvent) {
+      _isFirstEvent = false;
+      return;
+    }
+    if (_wasBackgrounded) {
+      _wasBackgrounded = false;
+      _forceReauthentication();
+    }
   }
 
   @override
   void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
+    _listener.dispose();
     super.dispose();
-  }
-
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) {
-      if (_isFirstResume) {
-        // Skip the very first "resumed" event fired on cold start,
-        // since the user hasn't left the app yet.
-        _isFirstResume = false;
-        return;
-      }
-      _forceReauthentication();
-    }
   }
 
   void _forceReauthentication() {

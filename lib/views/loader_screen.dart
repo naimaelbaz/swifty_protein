@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../views/fingerprint_screen.dart';
 import '../views/onboarding_screen.dart';
+import '../services/lifecycle_guard.dart';
 
 class MolecularLoader extends StatefulWidget {
   final Color primaryColor;
@@ -47,7 +48,7 @@ class _MolecularLoaderState extends State<MolecularLoader>
       PageRouteBuilder(
         pageBuilder: (context, animation, secondaryAnimation) =>
             hasSeenOnboarding
-                ? const FingerprintScreen()
+                ? const LifecycleGuard(child: FingerprintScreen())
                 : const OnboardingScreen(),
         transitionsBuilder: (context, animation, secondaryAnimation, child) {
           return FadeTransition(

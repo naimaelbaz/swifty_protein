@@ -45,6 +45,7 @@ dependencies:
   cloud_firestore: ^5.6.12
   dotted_border: ^3.1.0
   shared_preferences: ^2.5.5
+  local_auth: ^2.1.0
 
 dev_dependencies:
   flutter_test:
