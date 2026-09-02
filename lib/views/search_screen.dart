@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../services/ligand_repository.dart';
-// import 'protein_viewer.dart';
+import 'protein_viewer.dart';
 import '../services/favorites_service.dart';
 import 'package:dotted_border/dotted_border.dart';
 import '../theme/app_colors.dart';
@@ -165,12 +165,12 @@ class _SearchScreenState extends State<SearchScreen> {
             ),
             onTap: () {
               // Navigate to the ProteinViewer screen with the selected ligandId
-              // Navigator.push(
-              //   context,
-              //   MaterialPageRoute(
-              //     builder: (context) => ProteinViewer(ligandId: ligandId),
-              //   ),
-              // );
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => ProteinViewer(ligandId: ligandId),
+                ),
+              );
             },
           ),
         );
