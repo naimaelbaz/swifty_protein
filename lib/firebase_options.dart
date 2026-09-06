@@ -56,7 +56,6 @@ class DefaultFirebaseOptions {
     projectId: 'swiftyprotein-256c2',
     storageBucket: 'swiftyprotein-256c2.firebasestorage.app',
   );
-
   static const FirebaseOptions ios = FirebaseOptions(
     apiKey: 'AIzaSyAsnTltpri9UAyJlEdAVTBKG3F2-_ZB4uI',
     appId: '1:50523671032:ios:1a76bf6d48b581274b2e0d',

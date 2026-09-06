@@ -4,6 +4,7 @@ import '../services/ligand_repository.dart';
 import 'protein_viewer.dart';
 import '../services/favorites_service.dart';
 import 'package:dotted_border/dotted_border.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import '../theme/app_colors.dart';
 
 class SearchScreen extends StatefulWidget {
@@ -23,6 +24,7 @@ class _SearchScreenState extends State<SearchScreen> {
 
   @override
   void initState() {
+    print('=============> Current UID: ${FirebaseAuth.instance.currentUser?.uid}');
     super.initState();
     _loadLigands();
   }

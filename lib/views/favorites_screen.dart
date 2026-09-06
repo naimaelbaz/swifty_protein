@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../services/favorites_service.dart';
@@ -20,6 +21,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
 
   @override
   void initState() {
+    print('Current UID: ${FirebaseAuth.instance.currentUser?.uid}');
     super.initState();
     _loadFavLigand();
   }
