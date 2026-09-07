@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../services/cache_service.dart';
 import '../theme/theme_controller.dart';
 import '../theme/app_colors.dart';
-
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -12,6 +12,70 @@ class SettingsScreen extends StatefulWidget {
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
+  int _cachedCount = 0;
+  int _cacheSizeInBytes = 0;
+  bool _isLoadingCache = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadCacheStats();
+  }
+
+  Future<void> _loadCacheStats() async {
+    setState(() => _isLoadingCache = true);
+    final count = await CacheService.getCachedCount();
+    final size = await CacheService.getCacheSizeInBytes();
+    if (mounted) {
+      setState(() {
+        _cachedCount = count;
+        _cacheSizeInBytes = size;
+        _isLoadingCache = false;
+      });
+    }
+  }
+
+  Future<void> _handleClearCache() async {
+    if (_cachedCount == 0) return;
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Clear Cache'),
+        content: const Text('Are you sure you want to delete all cached ligands?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Clear', style: TextStyle(color: Colors.red)),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed == true) {
+      await CacheService.clearCache();
+      await _loadCacheStats();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Cache cleared successfully')),
+        );
+      }
+    }
+  }
+
+  String _formatCacheSubtitle() {
+    if (_isLoadingCache) return 'Calculating cache size...';
+    if (_cachedCount == 0) return 'No cached ligands yet';
+
+    final sizeInMB = (_cacheSizeInBytes / (1024 * 1024)).toStringAsFixed(2);
+    final itemLabel = _cachedCount == 1 ? 'ligand' : 'ligands';
+    return '$_cachedCount $itemLabel ($sizeInMB MB)';
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<AppColors>()!;
@@ -99,7 +163,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            'No cached ligands yet',
+                            _formatCacheSubtitle(),
                             style: GoogleFonts.inter(
                               fontSize: 12,
                               color: colors.textSecondary,
@@ -109,23 +173,25 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
                     ),
                     GestureDetector(
-                      onTap: () {
-                        // TODO: wire to real cache-clearing logic
-                        // once local .cif caching is implemented.
-                      },
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 6),
-                        decoration: BoxDecoration(
-                          color: colors.clear,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Text(
-                          'Clear',
-                          style: GoogleFonts.inter(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w500,
-                            color: const Color(0xFFE24B4A),
+                      onTap: _handleClearCache,
+                      child: Opacity(
+                        opacity: _cachedCount == 0 ? 0.5 : 1.0,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 6,
+                          ),
+                          decoration: BoxDecoration(
+                            color: colors.clear,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Text(
+                            'Clear',
+                            style: GoogleFonts.inter(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w500,
+                              color: const Color(0xFFE24B4A),
+                            ),
                           ),
                         ),
                       ),
@@ -154,19 +220,21 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         Text(
                           'version',
                           style: GoogleFonts.inter(
-                              fontSize: 12,
-                              color: colors.textSecondary,
-                              height: 1.5),
+                            fontSize: 12,
+                            color: colors.textSecondary,
+                            height: 1.5,
+                          ),
                         ),
                         Text(
                           '1.2.0',
                           style: GoogleFonts.inter(
-                              fontSize: 12,
-                              color: colors.textSecondary,
-                              height: 1.5),
-                        )
+                            fontSize: 12,
+                            color: colors.textSecondary,
+                            height: 1.5,
+                          ),
+                        ),
                       ],
-                    )
+                    ),
                   ],
                 ),
               ),

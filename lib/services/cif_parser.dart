@@ -2,7 +2,7 @@ import 'package:http/http.dart' as http;
 import "../models/ligand.dart";
 import "../models/atom.dart";
 import "../models/bond.dart";
-
+import "cache_service.dart";
 class CifFetchException implements Exception {
   final String message;
   CifFetchException(this.message);
@@ -12,7 +12,15 @@ class CifFetchException implements Exception {
 }
 
 class CifParser {
+  
   static Future<Ligand> parse(String ligandId) async {
+    // Check the cache first
+    final cached = await CacheService.loadCachedLigand(ligandId);
+    if (cached != null) {
+      return cached;
+    }
+
+    // Not cached — fetch from network
     final response = await http.get(
       Uri.parse('https://files.rcsb.org/ligands/view/${ligandId.toUpperCase()}.cif'),
     );
@@ -24,16 +32,21 @@ class CifParser {
     final String cifData = response.body;
     List<String> lines = cifData.split('\n');
     String ligandName = _extractLigandName(lines, ligandId);
-    
+
     final (atoms, nextIdx) = _createAtoms(lines);
     List<Bond> bonds = _createBonds(lines, nextIdx);
 
-    return Ligand(
+    final ligand = Ligand(
       id: ligandId,
       name: ligandName,
       atoms: atoms,
       bonds: bonds,
     );
+
+    // 3. Save the parsed result for next time
+    await CacheService.saveLigand(ligand);
+
+    return ligand;
   }
 
   static String _extractLigandName(List<String> lines, String ligandId) {
