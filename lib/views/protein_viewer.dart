@@ -21,6 +21,7 @@ class _ProteinViewerState extends State<ProteinViewer> {
   late final WebViewController _controller;
   bool _loading = true;
   String? _error;
+  String _selectedMode = "Info Mode";
 
   String _selectedStyle = 'ballStick';
   Atom? _selectedAtom;
@@ -74,7 +75,7 @@ class _ProteinViewerState extends State<ProteinViewer> {
               _selectedAtom = null;
             });
             return;
-          }else {
+          } else {
             setState(() {
               _selectedAtom = Atom.fromJson(data);
             });
@@ -130,12 +131,97 @@ class _ProteinViewerState extends State<ProteinViewer> {
                     fontSize: 17)),
             Row(
               children: [
-                Icon(Icons.star_outline_rounded,
-                    color: Colors.yellow.shade700, size: 25),
+                Container(
+                  padding: EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                      color: const Color(0xFF191E2A),
+                      borderRadius: BorderRadius.circular(8)),
+                  child: Icon(Icons.star_outline_rounded,
+                      color: Colors.yellow.shade700, size: 25),
+                ),
                 const SizedBox(width: 8),
-                Icon(Icons.share, color: Colors.white70, size: 25),
+                Container(
+                  padding: EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                      color: const Color(0xFF191E2A),
+                      borderRadius: BorderRadius.circular(8)),
+                  child:
+                      Icon(Icons.share_outlined, color: Colors.white, size: 25),
+                ),
                 const SizedBox(width: 8),
-                Icon(Icons.settings, color: Colors.white70, size: 25),
+                Container(
+                  padding: EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                      color: const Color(0xFF191E2A),
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+                      ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.grid_view,
+                        size: 20,
+                        color: Color(0xFF5A7090),
+                      ),
+                      const SizedBox(width: 4),
+                      Text('Mode',
+                          style: GoogleFonts.inter(
+                              color: Color(0xFF5A7090), fontSize: 14,
+                              fontWeight: FontWeight.bold)),
+                    ],
+                  ),
+                )
+
+                // MenuAnchor(
+                //   style: MenuStyle(),
+                //   builder: (BuildContext context, MenuController controller,
+                //       Widget? child) {
+                //     return IconButton(
+                //       onPressed: () {
+                //         if (controller.isOpen) {
+                //           controller.close();
+                //         } else {
+                //           controller.open();
+                //         }
+                //       },
+                //       icon: const Icon(Icons.more_vert_rounded),
+                //       tooltip: 'Show menu',
+                //     );
+                //   },
+                //   menuChildren: [
+                //     MenuItemButton(
+                //       onPressed: () {
+                //         setState(() {
+                //           _selectedMode = 'Info Mode';
+                //         });
+                //       },
+                //       child: Row(
+                //         mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                //         children: [
+                //           Text('Info Mode'),
+                //           const SizedBox(width: 8),
+                //           if (_selectedMode == "Info Mode") Icon(Icons.check),
+                //         ],
+                //       ),
+                //     ),
+                //     MenuItemButton(
+                //       onPressed: () {
+                //         setState(() {
+                //           _selectedMode = 'Measure Mode';
+                //         });
+                //       },
+                //       child: Row(
+                //         mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                //         children: [
+                //           Text('Measure Mode'),
+                //           const SizedBox(width: 8),
+                //           if (_selectedMode == "Measure Mode")
+                //             Icon(Icons.check),
+                //         ],
+                //       ),
+                //     ),
+                //   ],
+                // ),
               ],
             ),
           ],
@@ -146,7 +232,7 @@ class _ProteinViewerState extends State<ProteinViewer> {
           decoration: BoxDecoration(
             color: const Color(0xFF191E2A),
             borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+            // border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
           ),
           child: InkWell(
             borderRadius: BorderRadius.circular(8),
