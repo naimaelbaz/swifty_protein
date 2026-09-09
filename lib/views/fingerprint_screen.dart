@@ -5,6 +5,7 @@ import 'login_screen.dart';
 import '../theme/app_colors.dart';
 import '../services/biometric_service.dart';
 import 'menu_component.dart';
+import '../services/lifecycle_guard.dart';
 
 class FingerprintScreen extends StatefulWidget {
   const FingerprintScreen({super.key});
@@ -78,7 +79,7 @@ class _FingerprintScreenState extends State<FingerprintScreen> {
                       if (!mounted) return;
                       Navigator.pushReplacement(
                         context,
-                        MaterialPageRoute(builder: (context) => const NavigationScreen()),
+                        MaterialPageRoute( builder: (context) => const LifecycleGuard(child: NavigationScreen()),),
                       );
                     } else {
                       if (!mounted) return;

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:swifty_protain/views/signup_screen.dart';
 import '../views/fingerprint_screen.dart';
 import '../views/onboarding_screen.dart';
 import '../services/lifecycle_guard.dart';
@@ -41,24 +42,30 @@ class _MolecularLoaderState extends State<MolecularLoader>
   Future<void> _navigateNext() async {
     final prefs = await SharedPreferences.getInstance();
     final hasSeenOnboarding = prefs.getBool('has_seen_onboarding') ?? false;
+    final hasLoggedInBefore = prefs.getBool('has_logged_in_before') ?? false;
+
 
     if (!mounted) return;
-
+    print('-----------------------------------------------------> ${hasLoggedInBefore}');
+    Widget destination;
+    if (hasSeenOnboarding && hasLoggedInBefore) {
+      destination = const FingerprintScreen();
+    }
+    else if (hasSeenOnboarding && !hasLoggedInBefore){
+      destination = const SignupScreen();
+    }
+    else {
+      destination = const OnboardingScreen();
+    }
     Navigator.of(context).pushReplacement(
-      PageRouteBuilder(
-        pageBuilder: (context, animation, secondaryAnimation) =>
-            hasSeenOnboarding
-                ? const LifecycleGuard(child: FingerprintScreen())
-                : const OnboardingScreen(),
-        transitionsBuilder: (context, animation, secondaryAnimation, child) {
-          return FadeTransition(
-            opacity: animation,
-            child: child,
-          );
-        },
-      ),
-    );
-  }
+    PageRouteBuilder(
+      pageBuilder: (context, animation, secondaryAnimation) => destination,
+      transitionsBuilder: (context, animation, secondaryAnimation, child) {
+        return FadeTransition(opacity: animation, child: child);
+      },
+    ),
+  );
+}
 
   @override
   void dispose() {

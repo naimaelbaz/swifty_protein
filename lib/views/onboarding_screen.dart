@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:swifty_protain/views/signup_screen.dart';
 import '../theme/app_colors.dart';
-import 'fingerprint_screen.dart';
+
 import '../services/lifecycle_guard.dart';
 
 class OnboardingScreen extends StatefulWidget {
@@ -62,7 +63,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     if (!mounted) return;
     Navigator.of(context).pushReplacement(
       MaterialPageRoute(
-        builder: (context) => const LifecycleGuard(child: FingerprintScreen()),   // <- wrapped
+        builder: (context) => const LifecycleGuard(child: SignupScreen()),   // <- wrapped
       ),
     );
   }

@@ -5,6 +5,8 @@ import 'signup_screen.dart';
 // import 'search_screen.dart';
 import 'menu_component.dart';
 import '../theme/app_colors.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import '../services/lifecycle_guard.dart';
 
 
 class LoginScreen extends StatefulWidget {
@@ -204,10 +206,12 @@ class _LoginScreenState extends State<LoginScreen> {
                             );
 
                             if (!mounted) return;
+                            final prefs = await SharedPreferences.getInstance();
+                            await prefs.setBool('has_logged_in_before', true);
                             Navigator.pushReplacement(
                               context,
                               MaterialPageRoute(
-                                builder: (context) => const NavigationScreen(),
+                                builder: (context) => const LifecycleGuard(child: NavigationScreen()),
                               ),
                             );
                           } on FirebaseAuthException catch (e) {
