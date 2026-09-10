@@ -21,6 +21,7 @@ class _ProteinViewerState extends State<ProteinViewer> {
   late final WebViewController _controller;
   bool _loading = true;
   String? _error;
+  String _selectedMode = "info_mode";
 
   String _selectedStyle = 'ballStick';
   Atom? _selectedAtom;
@@ -74,7 +75,7 @@ class _ProteinViewerState extends State<ProteinViewer> {
               _selectedAtom = null;
             });
             return;
-          }else {
+          } else {
             setState(() {
               _selectedAtom = Atom.fromJson(data);
             });
@@ -130,23 +131,435 @@ class _ProteinViewerState extends State<ProteinViewer> {
                     fontSize: 17)),
             Row(
               children: [
-                Icon(Icons.star_outline_rounded,
-                    color: Colors.yellow.shade700, size: 25),
+                Container(
+                  height: 40,
+                  width: 40,
+                  padding: EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                      color: const Color(0xFF191E2A),
+                      borderRadius: BorderRadius.circular(8)),
+                  child: Icon(Icons.star_outline_rounded,
+                      color: Colors.yellow.shade700, size: 24),
+                ),
                 const SizedBox(width: 8),
-                Icon(Icons.share, color: Colors.white70, size: 25),
+                Container(
+                  height: 40,
+                  width: 40,
+                  padding: EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                      color: const Color(0xFF191E2A),
+                      borderRadius: BorderRadius.circular(8)),
+                  child:
+                      Icon(Icons.share_outlined, color: Colors.white, size: 21),
+                ),
                 const SizedBox(width: 8),
-                Icon(Icons.settings, color: Colors.white70, size: 25),
+                GestureDetector(
+                  onTap: () {
+                    showDialog(
+                      context: context,
+                      builder: (context) {
+                        return StatefulBuilder(
+                          builder: (context, setDialogState) {
+                            return Dialog(
+                              backgroundColor: const Color(0xFF0E1829),
+                              shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(11),
+                                  side: BorderSide(
+                                      color: Color(0xFF1E2D46)
+                                          .withValues(alpha: 0.90))),
+                              child: Padding(
+                                padding: const EdgeInsets.all(16.0),
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Column(
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
+                                              children: [
+                                                Text(
+                                                  'Interaction Mode',
+                                                  style: GoogleFonts.inter(
+                                                    color: Colors.white,
+                                                    fontSize: 13,
+                                                    fontWeight: FontWeight.bold,
+                                                  ),
+                                                ),
+                                                Text(
+                                                  'Select how you interact with the model',
+                                                  style: GoogleFonts.inter(
+                                                    color: Color(0xFF5A7090),
+                                                    fontSize: 10,
+                                                  ),
+                                                ),
+                                              ]),
+                                          GestureDetector(
+                                            onTap: () =>
+                                                Navigator.of(context).pop(),
+                                            child: Container(
+                                              height: 26,
+                                              width: 26,
+                                              alignment: Alignment.center,
+                                              decoration: BoxDecoration(
+                                                  color: const Color(0xFFFFFFFF)
+                                                      .withValues(alpha: 0.06),
+                                                  borderRadius:
+                                                      BorderRadius.circular(8)),
+                                              child: const Icon(Icons.close,
+                                                  color: Color(0xFF5A7090),
+                                                  size: 14),
+                                            ),
+                                          ),
+                                        ]),
+                                    const SizedBox(height: 10),
+                                    GestureDetector(
+                                      onTap: () {
+                                        setState(
+                                            () => _selectedMode = "info_mode");
+                                        setDialogState(() {});
+                                      },
+                                      child: Container(
+                                        padding: const EdgeInsets.all(8),
+                                        alignment: Alignment.center,
+                                        decoration: BoxDecoration(
+                                          color: _selectedMode == "info_mode" ?
+                                          const Color(0xFF4B8EF5)
+                                                      .withValues(alpha: 0.09) : 
+                                          const Color(0xFFFFFFFF)
+                                                      .withValues(alpha: 0.04),
+                                          borderRadius:
+                                              BorderRadius.circular(11),
+                                          border: Border.all(
+                                              color: _selectedMode ==
+                                                      "info_mode"
+                                                  ? const Color(0xFF4B8EF5)
+                                                      .withValues(alpha: 0.37)
+                                                  : Colors.white
+                                                      .withValues(alpha: 0.07)),
+                                        ),
+                                        child: Row(
+                                          children: [
+                                            Container(
+                                              height: 36,
+                                              width: 36,
+                                              padding: const EdgeInsets.all(8),
+                                              alignment: Alignment.center,
+                                              decoration: BoxDecoration(
+                                                  color: _selectedMode == "info_mode" ?
+                                          const Color(0xFF4B8EF5)
+                                                      .withValues(alpha: 0.13) : 
+                                          const Color(0xFFFFFFFF)
+                                                      .withValues(alpha: 0.04),
+                                                  borderRadius:
+                                                      BorderRadius.circular(8),
+                                                  border: Border.all(
+                                                      color: _selectedMode ==
+                                                              "info_mode"
+                                                          ? const Color(
+                                                                  0xFF4B8EF5)
+                                                              .withValues(
+                                                                  alpha: 0.31)
+                                                          : Colors.white
+                                                              .withValues(
+                                                                  alpha:
+                                                                      0.07))),
+                                              child: Icon(Icons.info_outline,
+                                                  color: _selectedMode ==
+                                                          "info_mode"
+                                                      ? const Color(0xFF4C82FB)
+                                                      : Color(0xFF5A7090),
+                                                  size: 20),
+                                            ),
+                                            const SizedBox(width: 6),
+                                            Expanded(
+                                              child: Column(
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment.start,
+                                                  children: [
+                                                    Text(
+                                                      'Info Mode',
+                                                      style: GoogleFonts.inter(
+                                                        color: _selectedMode ==
+                                                                "info_mode"
+                                                            ? Colors.white
+                                                            : const Color(
+                                                                0xFF6A8098),
+                                                        fontSize: 13,
+                                                        fontWeight:
+                                                            FontWeight.bold,
+                                                      ),
+                                                    ),
+                                                    Text(
+                                                      'Tap atoms to inspect element data',
+                                                      style: GoogleFonts.inter(
+                                                        color: const Color(
+                                                            0xFF5A7090),
+                                                        fontSize: 11,
+                                                      ),
+                                                    ),
+                                                  ]),
+                                            ),
+                                            Radio<String>(
+                                              value: 'info_mode',
+                                              groupValue: _selectedMode,
+                                              activeColor:
+                                                  const Color(0xFF4C82FB),
+                                              fillColor: WidgetStateProperty
+                                                  .resolveWith<Color>(
+                                                      (Set<WidgetState>
+                                                          states) {
+                                                if (states.contains(
+                                                    WidgetState.selected)) {
+                                                  return const Color(
+                                                      0xFF4C82FB);
+                                                }
+                                                return Colors.white
+                                                    .withValues(alpha: 0.12);
+                                              }),
+                                              materialTapTargetSize:
+                                                  MaterialTapTargetSize
+                                                      .shrinkWrap,
+                                              visualDensity:
+                                                  VisualDensity.compact,
+                                              onChanged: (value) {
+                                                setState(() =>
+                                                    _selectedMode = value!);
+                                                setDialogState(() {});
+                                              },
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(height: 10),
+                                    GestureDetector(
+                                      onTap: () {
+                                        setState(() =>
+                                            _selectedMode = "measure_mode");
+                                        setDialogState(() {});
+                                      },
+                                      child: Container(
+                                        padding: const EdgeInsets.all(8),
+                                        alignment: Alignment.center,
+                                        decoration: BoxDecoration(
+                                          color: _selectedMode == "measure_mode" ?
+                                          const Color(0xFF4B8EF5)
+                                                      .withValues(alpha: 0.09) : 
+                                          const Color(0xFFFFFFFF)
+                                                      .withValues(alpha: 0.04),
+                                          borderRadius:
+                                              BorderRadius.circular(11),
+                                          border: Border.all(
+                                              color: _selectedMode ==
+                                                      "measure_mode"
+                                                  ? const Color(0xFF4B8EF5)
+                                                      .withValues(alpha: 0.37)
+                                                  : Colors.white
+                                                      .withValues(alpha: 0.07)),
+                                        ),
+                                        child: Row(
+                                          children: [
+                                            Container(
+                                              height: 36,
+                                              width: 36,
+                                              padding: const EdgeInsets.all(8),
+                                              alignment: Alignment.center,
+                                              decoration: BoxDecoration(
+                                                  color: _selectedMode == "measure_mode" ?
+                                          const Color(0xFF4B8EF5)
+                                                      .withValues(alpha: 0.13) : 
+                                          const Color(0xFFFFFFFF)
+                                                      .withValues(alpha: 0.04),
+                                                  borderRadius:
+                                                      BorderRadius.circular(8),
+                                                  border: Border.all(
+                                                      color: _selectedMode ==
+                                                              "measure_mode"
+                                                          ? const Color(
+                                                                  0xFF4B8EF5)
+                                                              .withValues(
+                                                                  alpha: 0.31)
+                                                          : Colors.white
+                                                              .withValues(
+                                                                  alpha:
+                                                                      0.07))),
+                                              child: Icon(
+                                                  Icons.straighten,
+                                                  color: _selectedMode ==
+                                                          "measure_mode"
+                                                      ? const Color(0xFF4C82FB)
+                                                      : Color(0xFF5A7090),
+                                                  size: 20),
+                                            ),
+                                            const SizedBox(width: 6),
+                                            Expanded(
+                                              child: Column(
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment.start,
+                                                  children: [
+                                                    Text(
+                                                      'Measure Mode',
+                                                      style: GoogleFonts.inter(
+                                                        color: _selectedMode ==
+                                                                "measure_mode"
+                                                            ? Colors.white
+                                                            : const Color(
+                                                                0xFF6A8098),
+                                                        fontSize: 12,
+                                                        fontWeight:
+                                                            FontWeight.bold,
+                                                      ),
+                                                    ),
+                                                    Text(
+                                                      'Tap two atoms for bond distance',
+                                                      style: GoogleFonts.inter(
+                                                        color: const Color(
+                                                            0xFF5A7090),
+                                                        fontSize: 10,
+                                                      ),
+                                                    ),
+                                                  ]),
+                                            ),
+                                            Radio<String>(
+                                              value: 'measure_mode',
+                                              groupValue: _selectedMode,
+                                              activeColor:
+                                                  const Color(0xFF4C82FB),
+                                              fillColor: WidgetStateProperty
+                                                  .resolveWith<Color>(
+                                                      (Set<WidgetState>
+                                                          states) {
+                                                if (states.contains(
+                                                    WidgetState.selected)) {
+                                                  return const Color(
+                                                      0xFF4C82FB);
+                                                }
+                                                return Colors.white
+                                                    .withValues(alpha: 0.12);
+                                              }),
+                                              materialTapTargetSize:
+                                                  MaterialTapTargetSize
+                                                      .shrinkWrap,
+                                              visualDensity:
+                                                  VisualDensity.compact,
+                                              onChanged: (value) {
+                                                setState(() =>
+                                                    _selectedMode = value!);
+                                                setDialogState(() {});
+                                              },
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            );
+                          },
+                        );
+                      },
+                    );
+                  },
+                  child: Container(
+                    height: 40,
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: _selectedMode == 'info_mode'
+                          ? const Color(0xFF4B8EF5).withValues(alpha: 0.2)
+                          : const Color(0xFFFFFFFF).withValues(alpha: 0.08),
+                      borderRadius: BorderRadius.circular(11),
+                      border: Border.all(
+                          color: _selectedMode == 'info_mode'
+                              ? const Color(0xFF4B8EF5).withValues(alpha: 0.55)
+                              : Colors.white.withValues(alpha: 0.05)),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          _selectedMode == 'info_mode'
+                              ? Icons.info_outline
+                              : Icons.grid_view,
+                          size: 18,
+                          color: _selectedMode == 'info_mode'
+                              ? const Color(0xFF4B8EF5)
+                              : const Color(0xFF5A7090),
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          _selectedMode == 'info_mode' ? 'Info' : 'Measure',
+                          style: GoogleFonts.inter(
+                            color: _selectedMode == 'info_mode'
+                                ? const Color(0xFF4B8EF5)
+                                : const Color(0xFF5A7090),
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const SizedBox(width: 4),
+                        Container(
+                          width: 8,
+                          height: 8,
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF4B8EF5), // Green online status color
+                            shape: BoxShape.circle,
+                            // border: Border.all(
+                            //   color: Colors.white, // White outline to separate from background/avatar
+                            //   width: 2.0,
+    // ),
+  ),
+)
+                      ],
+                    ),
+                  ),
+                  // child: Container(
+                  //   height: 40,
+                  //   padding: const EdgeInsets.symmetric(horizontal: 10),
+                  //   alignment: Alignment.center,
+                  //   decoration: BoxDecoration(
+                  //     color: const Color(0xFFFFFFFF).withValues(alpha: 0.08),
+                  //     borderRadius: BorderRadius.circular(11),
+                  //     border: Border.all(
+                  //         color: Colors.white.withValues(alpha: 0.05)),
+                  //   ),
+                  //   child: Row(
+                  //     children: [
+                  //       const Icon(
+                  //         Icons.grid_view,
+                  //         size: 18,
+                  //         color: Color(0xFF5A7090),
+                  //       ),
+                  //       const SizedBox(width: 4),
+                  //       Text(
+                  //         _selectedMode == 'info_mode' ? 'Info' : 'Measure',
+                  //         style: GoogleFonts.inter(
+                  //           color: const Color(0xFF5A7090),
+                  //           fontSize: 12,
+                  //           fontWeight: FontWeight.bold,
+                  //         ),
+                  //       ),
+                  //     ],
+                  //   ),
+                  // ),
+                ),
               ],
             ),
           ],
         ),
         backgroundColor: const Color(0xFF060b18),
         leading: Container(
+          height: 40,
+          width: 40,
           margin: const EdgeInsets.all(8),
           decoration: BoxDecoration(
             color: const Color(0xFF191E2A),
             borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+            // border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
           ),
           child: InkWell(
             borderRadius: BorderRadius.circular(8),
