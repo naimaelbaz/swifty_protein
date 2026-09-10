@@ -13,7 +13,6 @@ enum BondOrder {
       case BondOrder.aromatic:
         return 1; // 3Dmol treats aromatic single/delocalized bonds as order 1
       case BondOrder.single:
-      default:
         return 1;
     }
   }
