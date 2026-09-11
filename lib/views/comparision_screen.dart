@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../services/ligand_repository.dart';
 import 'protein_viewer.dart';
+import 'protein_comparison_view.dart';
 import '../services/favorites_service.dart';
 import 'package:dotted_border/dotted_border.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -184,6 +185,15 @@ class _ComparisionScreenState extends State<ComparisionScreen> {
         height: 48,
         child: FloatingActionButton.extended(
           onPressed: () {
+            Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => ProteinComparisonView(
+                    ligandId1: _selectedIds.elementAt(0),
+                    ligandId2: _selectedIds.elementAt(1),
+                  ),
+                ),
+              );
           },
           backgroundColor: colors.accent,
           shape: RoundedRectangleBorder(
