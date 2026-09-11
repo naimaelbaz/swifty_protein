@@ -180,6 +180,27 @@ class _ComparisionScreenState extends State<ComparisionScreen> {
     final colors = Theme.of(context).extension<AppColors>()!;
     return Scaffold(
       backgroundColor: colors.background,
+      floatingActionButton: _selectedIds.length == 2 ? SizedBox(
+        height: 48,
+        child: FloatingActionButton.extended(
+          onPressed: () {
+          },
+          backgroundColor: colors.accent,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
+          extendedPadding: const EdgeInsets.symmetric(horizontal: 10),
+          icon: const Icon(Icons.compare_arrows_rounded, color: Colors.white),
+          label: Text(
+            'Compare',
+            style: GoogleFonts.inter(
+              color: Colors.white,
+              fontSize: 14,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ),
+      ) : null,
       body: SafeArea(
         child: Column(
           children: [
@@ -196,7 +217,7 @@ class _ComparisionScreenState extends State<ComparisionScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Ligands',
+                            'Compare',
                             style: GoogleFonts.inter(
                               fontSize: 26,
                               fontWeight: FontWeight.w700,
@@ -204,26 +225,19 @@ class _ComparisionScreenState extends State<ComparisionScreen> {
                             ),
                           ),
                           Text(
-                            'RCSB Protein Data Bank',
+                            _selectedIds.isEmpty
+                                ? 'Select 2 ligands to compare'
+                                : _selectedIds.length == 1
+                                    ? '1 of 2 ligands selected'
+                                    : 'Ready to compare (2/2)',
                             style: GoogleFonts.jetBrainsMono(
                               fontSize: 12,
-                              color: colors.textSecondary,
+                              color: _selectedIds.length == 2
+                                  ? colors.accent
+                                  : colors.textSecondary,
                             ),
                           ),
                         ],
-                      ),
-                      Container(
-                        width: 40,
-                        height: 40,
-                        decoration: BoxDecoration(
-                          color: colors.surface,
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: Icon(
-                          Icons.menu,
-                          color: colors.secondary,
-                          size: 20,
-                        ),
                       ),
                     ],
                   ),
@@ -254,8 +268,7 @@ class _ComparisionScreenState extends State<ComparisionScreen> {
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(14),
-                        borderSide:
-                            BorderSide(color: colors.accent, width: 1),
+                        borderSide: BorderSide(color: colors.accent, width: 1),
                       ),
                     ),
                   ),
@@ -272,8 +285,7 @@ class _ComparisionScreenState extends State<ComparisionScreen> {
                                   decoration: BoxDecoration(
                                     color: colors.surface,
                                     borderRadius: BorderRadius.circular(8),
-                                    border:
-                                        Border.all(color: colors.border),
+                                    border: Border.all(color: colors.border),
                                   ),
                                   child: Text(
                                     id,
