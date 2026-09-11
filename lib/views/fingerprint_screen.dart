@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'signup_screen.dart';
 import 'login_screen.dart';
 import '../theme/app_colors.dart';
@@ -15,6 +16,80 @@ class FingerprintScreen extends StatefulWidget {
 }
 
 class _FingerprintScreenState extends State<FingerprintScreen> {
+  bool _isChecking = true;
+  bool _biometricAvailable = false;
+  bool _hasAccount = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _checkStatus();
+  }
+
+  Future<void> _checkStatus() async {
+    final available = await BiometricService.isBiometricAvailable();
+    final prefs = await SharedPreferences.getInstance();
+    final hasLoggedInBefore = prefs.getBool('has_logged_in_before') ?? false;
+
+    if (mounted) {
+      setState(() {
+        _biometricAvailable = available;
+        _hasAccount = hasLoggedInBefore;
+        _isChecking = false;
+      });
+    }
+  }
+
+  void _showAlert(String title, String message) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(title),
+        content: Text(message),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('OK'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _handleFingerprintTap() async {
+    if (!_biometricAvailable) {
+      // Disabled state — shouldn't normally be reachable since the
+      // circle itself won't respond to taps when disabled, but kept
+      // as a safety net.
+      return;
+    }
+
+    if (!_hasAccount) {
+      _showAlert(
+        'No Account Found',
+        'Please create an account using your email and password first.',
+      );
+      return;
+    }
+
+    final success = await BiometricService.authenticate();
+    if (success) {
+      if (!mounted) return;
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+          builder: (context) => const LifecycleGuard(child: NavigationScreen()),
+        ),
+      );
+    } else {
+      if (!mounted) return;
+      _showAlert(
+        'Authentication Failed',
+        'Authentication failed. Please try again.',
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<AppColors>()!;
@@ -35,176 +110,170 @@ class _FingerprintScreenState extends State<FingerprintScreen> {
     return Scaffold(
       backgroundColor: colors.background,
       body: Container(
-        decoration: BoxDecoration(
-          gradient: centerGradient,
-        ),
+        decoration: BoxDecoration(gradient: centerGradient),
         child: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(24.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                const SizedBox(height: 40),
+          child: _isChecking
+              ? const Center(child: CircularProgressIndicator())
+              : Padding(
+                  padding: const EdgeInsets.all(24.0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      const SizedBox(height: 40),
 
-                Image.asset(
-                  'assets/images/logo.png',
-                  width: 120,
-                  height: 120,
-                ),
-
-                Text(
-                  'Welcome back',
-                  style: GoogleFonts.inter(
-                    fontSize: 26,
-                    fontWeight: FontWeight.w700,
-                    color: colors.textPrimary,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  'Swifty Protein · RCSB PDB',
-                  style: GoogleFonts.inter(
-                    fontSize: 13,
-                    color: colors.textSecondary,
-                  ),
-                ),
-
-                const SizedBox(height: 80),
-
-                // Tappable fingerprint button
-                GestureDetector(
-                  onTap: () async {
-                    final success = await BiometricService.authenticate();
-                    if (success) {
-                      if (!mounted) return;
-                      Navigator.pushReplacement(
-                        context,
-                        MaterialPageRoute( builder: (context) => const LifecycleGuard(child: NavigationScreen()),),
-                      );
-                    } else {
-                      if (!mounted) return;
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Authentication failed. Please try again.')),
-                      );
-                    }
-                  },
-                  child: Container(
-                    width: 110,
-                    height: 110,
-                    decoration: BoxDecoration(
-                      color: colors.accent.withValues(alpha: colors.transparent),
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: colors.accent,
-                        width: 1.5,
+                      Image.asset(
+                        'assets/images/logo.png',
+                        width: 120,
+                        height: 120,
                       ),
-                    ),
-                    child: Icon(
-                      Icons.fingerprint,
-                      size: 57,
-                      color: colors.accent,
-                    ),
+
+                      Text(
+                        'Welcome back',
+                        style: GoogleFonts.inter(
+                          fontSize: 26,
+                          fontWeight: FontWeight.w700,
+                          color: colors.textPrimary,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        'Swifty Protein · RCSB PDB',
+                        style: GoogleFonts.inter(
+                          fontSize: 13,
+                          color: colors.textSecondary,
+                        ),
+                      ),
+
+                      const SizedBox(height: 80),
+
+                      // Tappable fingerprint button — always visible,
+                      // but visually disabled if biometrics aren't
+                      // supported on this device.
+                      Opacity(
+                        opacity: _biometricAvailable ? 1.0 : 0.4,
+                        child: GestureDetector(
+                          onTap: _biometricAvailable ? _handleFingerprintTap : null,
+                          child: Container(
+                            width: 110,
+                            height: 110,
+                            decoration: BoxDecoration(
+                              color: colors.accent
+                                  .withValues(alpha: colors.transparent),
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: colors.accent,
+                                width: 1.5,
+                              ),
+                            ),
+                            child: Icon(
+                              Icons.fingerprint,
+                              size: 57,
+                              color: colors.accent,
+                            ),
+                          ),
+                        ),
+                      ),
+
+                      const SizedBox(height: 24),
+                      Text(
+                        'Touch to authenticate',
+                        style: GoogleFonts.inter(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w600,
+                          color: colors.textPrimary,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        _biometricAvailable
+                            ? 'Use fingerprint or Face ID'
+                            : 'Biometric authentication not available on this device',
+                        textAlign: TextAlign.center,
+                        style: GoogleFonts.inter(
+                          fontSize: 13,
+                          color: colors.textSecondary,
+                        ),
+                      ),
+
+                      const SizedBox(height: 40),
+
+                      Row(
+                        children: [
+                          Expanded(child: Divider(color: colors.border)),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 12),
+                            child: Text(
+                              'OR',
+                              style: TextStyle(
+                                color: colors.border,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                          Expanded(child: Divider(color: colors.border)),
+                        ],
+                      ),
+
+                      const SizedBox(height: 24),
+
+                      SizedBox(
+                        width: double.infinity,
+                        height: 56,
+                        child: OutlinedButton(
+                          onPressed: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(builder: (context) => const LoginScreen()),
+                            );
+                          },
+                          style: OutlinedButton.styleFrom(
+                            backgroundColor: Colors.transparent,
+                            foregroundColor: Colors.white,
+                            side: BorderSide(color: colors.border),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                          child: Text(
+                            'Sign in with password',
+                            style: GoogleFonts.inter(
+                              fontSize: 14,
+                              color: colors.textSecondary,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ),
+
+                      const Spacer(),
+
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            'New to Swifty Protein? ',
+                            style: TextStyle(color: colors.secondary),
+                          ),
+                          TextButton(
+                            onPressed: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(builder: (context) => const SignupScreen()),
+                              );
+                            },
+                            style: TextButton.styleFrom(
+                              foregroundColor: colors.accent,
+                              padding: EdgeInsets.zero,
+                            ),
+                            child: const Text('Create account'),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
+                    ],
                   ),
                 ),
-
-                const SizedBox(height: 24),
-                Text(
-                  'Touch to authenticate',
-                  style: GoogleFonts.inter(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w600,
-                    color: colors.textPrimary,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  'Use fingerprint or Face ID',
-                  style: GoogleFonts.inter(
-                    fontSize: 13,
-                    color: colors.textSecondary,
-                  ),
-                ),
-
-                const SizedBox(height: 40),
-
-                Row(
-                  children: [
-                    Expanded(child: Divider(color: colors.border)),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 12),
-                      child: Text(
-                        'OR',
-                        style: TextStyle(
-                            color: colors.border,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600),
-                      ),
-                    ),
-                    Expanded(child: Divider(color: colors.border)),
-                  ],
-                ),
-
-                const SizedBox(height: 24),
-
-                SizedBox(
-                  width: double.infinity,
-                  height: 56,
-                  child: OutlinedButton(
-                    onPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                            builder: (context) => const LoginScreen()),
-                      );
-                    },
-                    style: OutlinedButton.styleFrom(
-                      backgroundColor: Colors.transparent,
-                      foregroundColor: Colors.white,
-                      side: BorderSide(color: colors.border),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
-                    child: Text(
-                      'Sign in with password',
-                      style: GoogleFonts.inter(
-                        fontSize: 14,
-                        color: colors.textSecondary,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ),
-
-                const Spacer(),
-
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      'New to Swifty Protein? ',
-                      style: TextStyle(color: colors.secondary),
-                    ),
-                    TextButton(
-                      onPressed: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                              builder: (context) => const SignupScreen()),
-                        );
-                      },
-                      style: TextButton.styleFrom(
-                        foregroundColor: colors.accent,
-                        padding: EdgeInsets.zero,
-                      ),
-                      child: const Text('Create account'),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-              ],
-            ),
-          ),
         ),
       ),
     );

@@ -207,7 +207,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
                             if (!mounted) return;
                             final prefs = await SharedPreferences.getInstance();
-                            await prefs.setBool('has_logged_in_before', true);
+                            // await prefs.setBool('has_logged_in_before', true);
                             Navigator.pushReplacement(
                               context,
                               MaterialPageRoute(

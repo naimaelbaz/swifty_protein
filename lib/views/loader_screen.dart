@@ -39,25 +39,20 @@ class _MolecularLoaderState extends State<MolecularLoader>
     _controller.forward();
   }
 
-  Future<void> _navigateNext() async {
-    final prefs = await SharedPreferences.getInstance();
-    final hasSeenOnboarding = prefs.getBool('has_seen_onboarding') ?? false;
-    final hasLoggedInBefore = prefs.getBool('has_logged_in_before') ?? false;
+Future<void> _navigateNext() async {
+  final prefs = await SharedPreferences.getInstance();
+  final hasSeenOnboarding = prefs.getBool('has_seen_onboarding') ?? false;
 
+  if (!mounted) return;
 
-    if (!mounted) return;
-    print('-----------------------------------------------------> ${hasLoggedInBefore}');
-    Widget destination;
-    if (hasSeenOnboarding && hasLoggedInBefore) {
-      destination = const FingerprintScreen();
-    }
-    else if (hasSeenOnboarding && !hasLoggedInBefore){
-      destination = const SignupScreen();
-    }
-    else {
-      destination = const OnboardingScreen();
-    }
-    Navigator.of(context).pushReplacement(
+  Widget destination;
+  if (!hasSeenOnboarding) {
+    destination = const OnboardingScreen();
+  } else {
+    destination = const LifecycleGuard(child: FingerprintScreen());
+  }
+
+  Navigator.of(context).pushReplacement(
     PageRouteBuilder(
       pageBuilder: (context, animation, secondaryAnimation) => destination,
       transitionsBuilder: (context, animation, secondaryAnimation, child) {
@@ -66,6 +61,7 @@ class _MolecularLoaderState extends State<MolecularLoader>
     ),
   );
 }
+
 
   @override
   void dispose() {
