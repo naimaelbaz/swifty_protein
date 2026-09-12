@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show compute;
 import 'package:http/http.dart' as http;
 import "../models/ligand.dart";
 import "../models/atom.dart";
@@ -10,6 +11,25 @@ class CifFetchException implements Exception {
 
   @override
   String toString() => 'CifFetchException: $message';
+}
+
+Ligand _parseCifInBackground(Map<String, String> args) {
+  final cifData = args['cifData']!;
+  final ligandId = args['ligandId']!;
+
+  List<String> lines = cifData.split('\n');
+  String ligandName = CifParser._extractLigandName(lines, ligandId);
+  String formula = CifParser._extractFormula(lines);
+
+  final (atoms, nextIdx) = CifParser._createAtoms(lines);
+  List<Bond> bonds = CifParser._createBonds(lines, nextIdx);
+  return Ligand(
+    id: ligandId,
+    name: ligandName,
+    formula: formula,
+    atoms: atoms,
+    bonds: bonds,
+  );
 }
 
 class CifParser {
@@ -28,21 +48,10 @@ class CifParser {
       throw CifFetchException('Failed to fetch CIF data for ligand $ligandId');
     }
 
-    final String cifData = response.body;
-    List<String> lines = cifData.split('\n');
-    String ligandName = _extractLigandName(lines, ligandId);
-    String formula = _extractFormula(lines);
-
-    final (atoms, nextIdx) = _createAtoms(lines);
-    List<Bond> bonds = _createBonds(lines, nextIdx);
-
-    final ligand = Ligand(
-      id: ligandId,
-      name: ligandName,
-      formula: formula,
-      atoms: atoms,
-      bonds: bonds,
-    );
+    final ligand = await compute(_parseCifInBackground, {
+      'cifData': response.body,
+      'ligandId': ligandId,
+    });
 
     await CacheService.saveLigand(ligand);
 
@@ -93,6 +102,22 @@ class CifParser {
     return regex.allMatches(line).map((m) => m.group(0)!).toList();
   }
 
+  static double _parseCoordinate(
+      Map<String, String> tokens, String primaryKey, String fallbackKey) {
+    final primaryVal = tokens[primaryKey];
+    if (primaryVal != null && primaryVal != '?') {
+      final parsed = double.tryParse(primaryVal);
+      if (parsed != null) return parsed;
+    }
+
+    final fallbackVal = tokens[fallbackKey];
+    if (fallbackVal != null && fallbackVal != '?') {
+      return double.tryParse(fallbackVal) ?? 0.0;
+    }
+
+    return 0.0;
+  }
+
   static (List<Atom>, int) _createAtoms(List<String> lines) {
     int startIndex = -1;
     for (int i = 0; i < lines.length; i++) {
@@ -134,22 +159,19 @@ class CifParser {
         tokens[columns[i]] = line[i].replaceAll('"', '').replaceAll("'", '');
       }
 
-      String xCoordStr = tokens['model_Cartn_x'] ??
-          tokens['pdbx_model_Cartn_x_ideal'] ??
-          '0.0';
-      String yCoordStr = tokens['model_Cartn_y'] ??
-          tokens['pdbx_model_Cartn_y_ideal'] ??
-          '0.0';
-      String zCoordStr = tokens['model_Cartn_z'] ??
-          tokens['pdbx_model_Cartn_z_ideal'] ??
-          '0.0';
+      double x = _parseCoordinate(
+          tokens, 'model_Cartn_x', 'pdbx_model_Cartn_x_ideal');
+      double y = _parseCoordinate(
+          tokens, 'model_Cartn_y', 'pdbx_model_Cartn_y_ideal');
+      double z = _parseCoordinate(
+          tokens, 'model_Cartn_z', 'pdbx_model_Cartn_z_ideal');
 
       atoms.add(Atom(
         id: tokens['atom_id'] ?? '',
         element: tokens['type_symbol'] ?? '',
-        x: double.tryParse(xCoordStr) ?? 0.0,
-        y: double.tryParse(yCoordStr) ?? 0.0,
-        z: double.tryParse(zCoordStr) ?? 0.0,
+        x: x,
+        y: y,
+        z: z,
       ));
       j++;
     }
