@@ -23,6 +23,7 @@ Ligand _parseCifInBackground(Map<String, String> args) {
 
   final (atoms, nextIdx) = CifParser._createAtoms(lines);
   List<Bond> bonds = CifParser._createBonds(lines, nextIdx);
+  
   return Ligand(
     id: ligandId,
     name: ligandName,
@@ -102,6 +103,7 @@ class CifParser {
     return regex.allMatches(line).map((m) => m.group(0)!).toList();
   }
 
+  /// Resolves valid double coordinates, treating '?' and missing keys as invalid.
   static double _parseCoordinate(
       Map<String, String> tokens, String primaryKey, String fallbackKey) {
     final primaryVal = tokens[primaryKey];
@@ -120,17 +122,53 @@ class CifParser {
 
   static (List<Atom>, int) _createAtoms(List<String> lines) {
     int startIndex = -1;
+    bool isLoop = false;
+
+    // Find starting point for atom definitions
     for (int i = 0; i < lines.length; i++) {
-      if (i + 1 < lines.length &&
-          lines[i].trim() == "loop_" &&
-          lines[i + 1].trim().startsWith('_chem_comp_atom.')) {
-        startIndex = i + 1;
+      final line = lines[i].trim();
+      if (line.startsWith('_chem_comp_atom.')) {
+        startIndex = i;
+        if (i > 0 && lines[i - 1].trim() == "loop_") {
+          isLoop = true;
+        }
         break;
       }
     }
 
     if (startIndex == -1) return ([], 0);
 
+    // PATH 1: Key-Value Format (Single-atom ligands like ZN, CA, CL)
+    if (!isLoop) {
+      Map<String, String> tokens = {};
+      int j = startIndex;
+
+      while (j < lines.length && lines[j].trim().startsWith('_chem_comp_atom.')) {
+        final lineTokens = _tokenize(lines[j].trim());
+        if (lineTokens.length >= 2) {
+          final key = lineTokens[0].substring('_chem_comp_atom.'.length);
+          final val = lineTokens[1].replaceAll('"', '').replaceAll("'", '');
+          tokens[key] = val;
+        }
+        j++;
+      }
+
+      double x = _parseCoordinate(tokens, 'model_Cartn_x', 'pdbx_model_Cartn_x_ideal');
+      double y = _parseCoordinate(tokens, 'model_Cartn_y', 'pdbx_model_Cartn_y_ideal');
+      double z = _parseCoordinate(tokens, 'model_Cartn_z', 'pdbx_model_Cartn_z_ideal');
+
+      final atom = Atom(
+        id: tokens['atom_id'] ?? tokens['type_symbol'] ?? 'ATOM',
+        element: tokens['type_symbol'] ?? '',
+        x: x,
+        y: y,
+        z: z,
+      );
+
+      return ([atom], j);
+    }
+
+    // PATH 2: Standard Loop Table Format
     List<String> columns = [];
     int j = startIndex;
     while (j < lines.length && lines[j].trim().startsWith('_chem_comp_atom.')) {
@@ -189,6 +227,7 @@ class CifParser {
       }
     }
 
+    // Safely returns an empty list for ligands without bond tables (e.g. ZN)
     if (startIndex == -1) return [];
 
     List<String> columns = [];
