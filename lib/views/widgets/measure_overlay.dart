@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../constants/viewer_constants.dart';
+import '../../theme/app_colors.dart';
 
 class MeasureOverlay extends StatelessWidget {
   final Map<String, dynamic>? lastMeasurement;
@@ -21,6 +22,7 @@ class MeasureOverlay extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).extension<AppColors>()!;
     final hasMeasurement = lastMeasurement != null;
     final hasStepAtom = measureStepAtom != null;
 
@@ -54,7 +56,7 @@ class MeasureOverlay extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             decoration: BoxDecoration(
-              color: const Color(0xFF0E1829).withValues(alpha: 0.92),
+              color: colors.surface.withValues(alpha: 0.92),
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
                 color: const Color(0xFFF97316).withValues(alpha: 0.4),

@@ -7,6 +7,7 @@ import 'widgets/measure_overlay.dart';
 import 'widgets/style_selector_bar.dart';
 import 'widgets/viewer_app_bar.dart';
 import 'widgets/viewer_state_overlay.dart';
+import '../theme/app_colors.dart';
 
 class ProteinViewer extends StatefulWidget {
   final String ligandId;
@@ -34,6 +35,8 @@ class _ProteinViewerState extends State<ProteinViewer> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).extension<AppColors>()!;
+
     return ListenableBuilder(
       listenable: _controller,
       builder: (context, _) {
@@ -43,6 +46,7 @@ class _ProteinViewerState extends State<ProteinViewer> {
             _controller.selectedMode == ViewerInteractionMode.measureMode;
 
         return Scaffold(
+          backgroundColor: colors.background3d,
           appBar: ViewerAppBar(
             ligandId: widget.ligandId,
             currentMode: _controller.selectedMode,

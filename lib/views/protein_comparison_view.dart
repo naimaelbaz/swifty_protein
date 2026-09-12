@@ -113,8 +113,9 @@ class _ProteinComparisonViewState extends State<ProteinComparisonView> {
     final colors = Theme.of(context).extension<AppColors>()!;
 
     return Scaffold(
+      backgroundColor: colors.background3d,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF060B18),
+        backgroundColor: colors.background3d,
         automaticallyImplyLeading: false,
         titleSpacing: 12,
         title: Row(
@@ -123,7 +124,7 @@ class _ProteinComparisonViewState extends State<ProteinComparisonView> {
               height: 40,
               width: 40,
               decoration: BoxDecoration(
-                color: const Color(0xFFFFFFFF).withValues(alpha: 0.08),
+                color: colors.proteinAccent.withValues(alpha: 0.08),
                 borderRadius: BorderRadius.circular(8),
               ),
               child: InkWell(
@@ -162,8 +163,14 @@ class _ProteinComparisonViewState extends State<ProteinComparisonView> {
           ],
         ),
       ),
+
       body: Column(
         children: [
+          Container(
+            height: 1.0,
+            margin: const EdgeInsets.symmetric(horizontal: 10),
+            color: const Color(0xFF4B8EF5).withValues(alpha: 0.3),
+          ),
           // Top Ligand Viewport
           Expanded(
             child: _buildLigandPanel(
@@ -177,7 +184,6 @@ class _ProteinComparisonViewState extends State<ProteinComparisonView> {
             height: 1.0,
             width: double.infinity,
             color: const Color(0xFF4B8EF5).withValues(alpha: 0.3),
-            // color: const Color(0xFFFFFFFF).withValues(alpha: 0.12),
           ),
           // Bottom Ligand Viewport
           Expanded(

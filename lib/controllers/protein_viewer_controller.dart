@@ -36,7 +36,7 @@ class ProteinViewerController extends ChangeNotifier {
   void _initWebViewController() {
     webViewController = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
-      ..setBackgroundColor(const Color(0xFF121212))
+      ..setBackgroundColor(Colors.transparent)
       ..enableZoom(false)
       ..setNavigationDelegate(
         NavigationDelegate(
@@ -118,8 +118,20 @@ class ProteinViewerController extends ChangeNotifier {
       ''');
       _isLoading = false;
       _safeNotifyListeners();
+    } on CifFetchException catch (e) {
+      _errorMessage = e.message;
+      _isLoading = false;
+      _safeNotifyListeners();
     } catch (e) {
-      _errorMessage = 'Failed to load ligand: $e';
+      final err = e.toString();
+      if (err.contains('SocketException') ||
+          err.contains('ClientException') ||
+          err.contains('Failed host lookup')) {
+        _errorMessage =
+            'No internet connection.\nPlease check your network settings and try again.';
+      } else {
+        _errorMessage = 'Unable to load molecule "$ligandId".\nPlease try again.';
+      }
       _isLoading = false;
       _safeNotifyListeners();
     }

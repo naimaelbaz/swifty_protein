@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../constants/viewer_constants.dart';
 import 'interaction_mode_dialog.dart';
+import '../../theme/app_colors.dart';
 
 class ViewerAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String ligandId;
@@ -24,18 +25,19 @@ class ViewerAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).extension<AppColors>()!;
     final isInfoMode = currentMode == ViewerInteractionMode.infoMode;
     final modeColor = isInfoMode ? const Color(0xFF4B8EF5) : const Color(0xFFF97316);
 
     return AppBar(
-      backgroundColor: const Color(0xFF060B18),
+      backgroundColor: colors.background3d,
       leading: Container(
         height: 40,
         width: 40,
         margin: const EdgeInsets.all(8),
         decoration: BoxDecoration(
-          color: const Color(0xFF191E2A),
-          borderRadius: BorderRadius.circular(8),
+          color: colors.proteinAccent.withValues(alpha: 0.08),
+          borderRadius: BorderRadius.circular(11),
         ),
         child: InkWell(
           borderRadius: BorderRadius.circular(8),
@@ -52,7 +54,7 @@ class ViewerAppBar extends StatelessWidget implements PreferredSizeWidget {
           Text(
             ligandId,
             style: GoogleFonts.inter(
-              color: Colors.white,
+              color: colors.textPrimary,
               fontWeight: FontWeight.bold,
               fontSize: 17,
             ),
@@ -60,7 +62,7 @@ class ViewerAppBar extends StatelessWidget implements PreferredSizeWidget {
           Row(
             children: [
               _AppBarIconButton(
-                icon: Icons.star_outline_rounded,
+                icon: Icons.star_rounded,
                 iconColor: Colors.yellow.shade700,
                 iconSize: 24,
                 onTap: onFavoriteTap,
@@ -68,7 +70,7 @@ class ViewerAppBar extends StatelessWidget implements PreferredSizeWidget {
               const SizedBox(width: 8),
               _AppBarIconButton(
                 icon: Icons.share_outlined,
-                iconColor: Colors.white,
+                iconColor: colors.proteinAccent,
                 iconSize: 21,
                 onTap: onShareTap,
               ),
@@ -140,6 +142,8 @@ class _AppBarIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).extension<AppColors>()!;
+
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -147,8 +151,8 @@ class _AppBarIconButton extends StatelessWidget {
         width: 40,
         padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
-          color: const Color(0xFF191E2A),
-          borderRadius: BorderRadius.circular(8),
+          color: colors.proteinAccent.withValues(alpha: 0.08),
+          borderRadius: BorderRadius.circular(11),
         ),
         child: Icon(icon, color: iconColor, size: iconSize),
       ),
