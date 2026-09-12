@@ -27,7 +27,7 @@ class _MolecularLoaderState extends State<MolecularLoader>
 
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 60000),
+      duration: const Duration(minutes: 1),
     );
 
     _controller.addStatusListener((status) {
