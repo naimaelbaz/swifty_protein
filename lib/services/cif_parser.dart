@@ -3,6 +3,7 @@ import "../models/ligand.dart";
 import "../models/atom.dart";
 import "../models/bond.dart";
 import "cache_service.dart";
+
 class CifFetchException implements Exception {
   final String message;
   CifFetchException(this.message);
@@ -12,17 +13,15 @@ class CifFetchException implements Exception {
 }
 
 class CifParser {
-  
   static Future<Ligand> parse(String ligandId) async {
-    // Check the cache first
     final cached = await CacheService.loadCachedLigand(ligandId);
     if (cached != null) {
       return cached;
     }
 
-    // Not cached — fetch from network
     final response = await http.get(
-      Uri.parse('https://files.rcsb.org/ligands/view/${ligandId.toUpperCase()}.cif'),
+      Uri.parse(
+          'https://files.rcsb.org/ligands/view/${ligandId.toUpperCase()}.cif'),
     );
 
     if (response.statusCode != 200) {
@@ -32,6 +31,7 @@ class CifParser {
     final String cifData = response.body;
     List<String> lines = cifData.split('\n');
     String ligandName = _extractLigandName(lines, ligandId);
+    String formula = _extractFormula(lines);
 
     final (atoms, nextIdx) = _createAtoms(lines);
     List<Bond> bonds = _createBonds(lines, nextIdx);
@@ -39,14 +39,34 @@ class CifParser {
     final ligand = Ligand(
       id: ligandId,
       name: ligandName,
+      formula: formula,
       atoms: atoms,
       bonds: bonds,
     );
 
-    // 3. Save the parsed result for next time
     await CacheService.saveLigand(ligand);
 
     return ligand;
+  }
+
+  static String _extractFormula(List<String> lines) {
+    for (int i = 0; i < lines.length; i++) {
+      if (lines[i].trim().startsWith('_chem_comp.formula')) {
+        var rest =
+            lines[i].trim().substring('_chem_comp.formula'.length).trim();
+        if (rest.isEmpty && i + 1 < lines.length) {
+          rest = lines[i + 1].trim();
+          if (rest.startsWith(';')) rest = rest.substring(1);
+        }
+        rest = rest
+            .replaceAll('"', '')
+            .replaceAll("'", '')
+            .replaceAll(';', '')
+            .trim();
+        if (rest.isNotEmpty && rest != '?') return rest;
+      }
+    }
+    return '';
   }
 
   static String _extractLigandName(List<String> lines, String ligandId) {
@@ -57,7 +77,11 @@ class CifParser {
           rest = lines[i + 1].trim();
           if (rest.startsWith(';')) rest = rest.substring(1);
         }
-        rest = rest.replaceAll('"', '').replaceAll("'", '').replaceAll(';', '').trim();
+        rest = rest
+            .replaceAll('"', '')
+            .replaceAll("'", '')
+            .replaceAll(';', '')
+            .trim();
         if (rest.isNotEmpty && rest != '?') return rest;
       }
     }
@@ -72,8 +96,8 @@ class CifParser {
   static (List<Atom>, int) _createAtoms(List<String> lines) {
     int startIndex = -1;
     for (int i = 0; i < lines.length; i++) {
-      if (i + 1 < lines.length && 
-          lines[i].trim() == "loop_" && 
+      if (i + 1 < lines.length &&
+          lines[i].trim() == "loop_" &&
           lines[i + 1].trim().startsWith('_chem_comp_atom.')) {
         startIndex = i + 1;
         break;
@@ -100,16 +124,25 @@ class CifParser {
       if (lineStr.startsWith('loop_') || lineStr.startsWith('_')) break;
 
       List<String> line = _tokenize(lineStr);
-      if (line.length < columns.length) { j++; continue; }
+      if (line.length < columns.length) {
+        j++;
+        continue;
+      }
 
       Map<String, String> tokens = {};
       for (int i = 0; i < columns.length; i++) {
         tokens[columns[i]] = line[i].replaceAll('"', '').replaceAll("'", '');
       }
 
-      String xCoordStr = tokens['model_Cartn_x'] ?? tokens['pdbx_model_Cartn_x_ideal'] ?? '0.0';
-      String yCoordStr = tokens['model_Cartn_y'] ?? tokens['pdbx_model_Cartn_y_ideal'] ?? '0.0';
-      String zCoordStr = tokens['model_Cartn_z'] ?? tokens['pdbx_model_Cartn_z_ideal'] ?? '0.0';
+      String xCoordStr = tokens['model_Cartn_x'] ??
+          tokens['pdbx_model_Cartn_x_ideal'] ??
+          '0.0';
+      String yCoordStr = tokens['model_Cartn_y'] ??
+          tokens['pdbx_model_Cartn_y_ideal'] ??
+          '0.0';
+      String zCoordStr = tokens['model_Cartn_z'] ??
+          tokens['pdbx_model_Cartn_z_ideal'] ??
+          '0.0';
 
       atoms.add(Atom(
         id: tokens['atom_id'] ?? '',
@@ -126,8 +159,8 @@ class CifParser {
   static List<Bond> _createBonds(List<String> lines, int index) {
     int startIndex = -1;
     for (int i = index; i < lines.length; i++) {
-      if (i + 1 < lines.length && 
-          lines[i].trim() == "loop_" && 
+      if (i + 1 < lines.length &&
+          lines[i].trim() == "loop_" &&
           lines[i + 1].trim().startsWith('_chem_comp_bond.')) {
         startIndex = i + 1;
         break;
@@ -154,7 +187,10 @@ class CifParser {
       if (lineStr.startsWith('loop_') || lineStr.startsWith('_')) break;
 
       List<String> line = _tokenize(lineStr);
-      if (line.length < columns.length) { j++; continue; }
+      if (line.length < columns.length) {
+        j++;
+        continue;
+      }
 
       Map<String, String> tokens = {};
       for (int i = 0; i < columns.length; i++) {

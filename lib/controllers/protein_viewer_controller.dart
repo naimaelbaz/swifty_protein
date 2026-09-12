@@ -167,6 +167,27 @@ class ProteinViewerController extends ChangeNotifier {
     }
   }
 
+  /// Captures a Base64 image snapshot
+  Future<String?> captureViewerImage() async {
+    try {
+      final result = await webViewController.runJavaScriptReturningResult(
+        "window.viewer ? window.viewer.pngURI() : ''",
+      );
+
+      if (result is String) {
+        String base64Image = result.trim();
+        if (base64Image.startsWith('"') && base64Image.endsWith('"')) {
+          base64Image = base64Image.substring(1, base64Image.length - 1);
+        }
+        return base64Image.isNotEmpty ? base64Image : null;
+      }
+      return null;
+    } catch (e) {
+      debugPrint('Failed to capture viewer image: $e');
+      return null;
+    }
+  }
+
   @override
   void dispose() {
     _isDisposed = true;

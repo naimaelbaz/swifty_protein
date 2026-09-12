@@ -64,7 +64,9 @@
           viewer = $3Dmol.createViewer(document.getElementById("container"), {
             backgroundColor: "#060B18",
             antialias: true,
+            preserveDrawingBuffer: true,
           });
+          window.viewer = viewer;
           let downX = 0,
             downY = 0;
 

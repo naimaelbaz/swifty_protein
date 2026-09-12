@@ -41,15 +41,14 @@ class _LifecycleGuardState extends State<LifecycleGuard> {
 
   Future<void> _forceReauthentication() async {
     final prefs = await SharedPreferences.getInstance();
-    final hasLoggedInBefore = prefs.getBool('has_logged_in_before') ?? false;
 
     if (!mounted) return;
 
     Navigator.of(context).pushAndRemoveUntil(
       MaterialPageRoute(
-        builder: (context) => hasLoggedInBefore
-            ? const LifecycleGuard(child: FingerprintScreen())
-            : const LifecycleGuard(child: SignupScreen()),
+        builder: (context) => 
+            const LifecycleGuard(child: FingerprintScreen())
+            // : const LifecycleGuard(child: SignupScreen()),
       ),
       (route) => false,
     );

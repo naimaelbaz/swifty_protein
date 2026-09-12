@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'login_screen.dart';
-// import 'search_screen.dart';
 import 'menu_component.dart';
 import '../theme/app_colors.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -173,7 +172,7 @@ class _SignupScreenState extends State<SignupScreen> {
                             borderRadius: BorderRadius.circular(12),
                             borderSide: BorderSide(
                                 color: colors.accent,
-                                width: 1), // teal on focus instead of purple
+                                width: 1),
                           ),
                         ),
                       ),

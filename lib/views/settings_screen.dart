@@ -134,6 +134,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           activeTrackColor: const Color(0xFF1D9E75),
                           inactiveTrackColor: const Color(0xFFCDD9ED),
                           onChanged: (isDark) {
+                            print('---------------> themeNotifier value: ${themeNotifier.value}');
                             setTheme(isDark ? ThemeMode.dark : ThemeMode.light);
                           },
                         );

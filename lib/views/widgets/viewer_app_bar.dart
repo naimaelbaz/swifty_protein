@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../constants/viewer_constants.dart';
 import 'interaction_mode_dialog.dart';
+import '../../theme/app_colors.dart';
 
 class ViewerAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String ligandId;
   final String currentMode;
   final ValueChanged<String> onModeSelected;
   final VoidCallback? onFavoriteTap;
+  final bool isFavorite;
   final VoidCallback? onShareTap;
 
   const ViewerAppBar({
@@ -16,6 +18,7 @@ class ViewerAppBar extends StatelessWidget implements PreferredSizeWidget {
     required this.currentMode,
     required this.onModeSelected,
     this.onFavoriteTap,
+    required this.isFavorite,
     this.onShareTap,
   });
 
@@ -24,6 +27,7 @@ class ViewerAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).extension<AppColors>()!;
     final isInfoMode = currentMode == ViewerInteractionMode.infoMode;
     final modeColor = isInfoMode ? const Color(0xFF4B8EF5) : const Color(0xFFF97316);
 
@@ -60,8 +64,8 @@ class ViewerAppBar extends StatelessWidget implements PreferredSizeWidget {
           Row(
             children: [
               _AppBarIconButton(
-                icon: Icons.star_outline_rounded,
-                iconColor: Colors.yellow.shade700,
+                icon: isFavorite ? Icons.star_rounded : Icons.star_border_rounded,
+                iconColor: isFavorite ? Color(0xFFEF9F27) : colors.secondary,
                 iconSize: 24,
                 onTap: onFavoriteTap,
               ),

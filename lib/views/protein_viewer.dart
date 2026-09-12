@@ -8,6 +8,10 @@ import 'widgets/style_selector_bar.dart';
 import 'widgets/viewer_app_bar.dart';
 import 'widgets/viewer_state_overlay.dart';
 
+import '../services/share_export_service.dart';
+import 'widgets/ligand_share_sheet.dart';
+import '../services/favorites_service.dart';
+
 class ProteinViewer extends StatefulWidget {
   final String ligandId;
 
@@ -19,11 +23,27 @@ class ProteinViewer extends StatefulWidget {
 
 class _ProteinViewerState extends State<ProteinViewer> {
   late final ProteinViewerController _controller;
+  bool _isFavorite = false;
 
   @override
   void initState() {
     super.initState();
     _controller = ProteinViewerController(ligandId: widget.ligandId);
+    _loadFavoriteStatus();
+  }
+
+  Future<void> _loadFavoriteStatus() async {
+    final isFav = await FavoritesService.isFavorite(widget.ligandId);
+    if (mounted) {
+      setState(() => _isFavorite = isFav);
+    }
+  }
+
+  Future<void> _toggleFavorite() async {
+    await FavoritesService.toggleFavorite(widget.ligandId);
+    if (mounted) {
+      setState(() => _isFavorite = !_isFavorite);
+    }
   }
 
   @override
@@ -47,6 +67,22 @@ class _ProteinViewerState extends State<ProteinViewer> {
             ligandId: widget.ligandId,
             currentMode: _controller.selectedMode,
             onModeSelected: _controller.setInteractionMode,
+            onShareTap: () {
+              LigandShareSheet.show(
+                context,
+                widget.ligandId,
+                (selectedFormat) async {
+                  await LigandShareService.shareSingleFormat(
+                    
+                    ligandId: widget.ligandId,
+                    format: selectedFormat,
+                    captureImage: _controller.captureViewerImage,
+                  );
+                },
+              );
+            },
+            isFavorite: _isFavorite,
+            onFavoriteTap: _toggleFavorite,
           ),
           body: GestureDetector(
             behavior: HitTestBehavior.translucent,

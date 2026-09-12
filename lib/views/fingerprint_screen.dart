@@ -58,9 +58,6 @@ class _FingerprintScreenState extends State<FingerprintScreen> {
 
   Future<void> _handleFingerprintTap() async {
     if (!_biometricAvailable) {
-      // Disabled state — shouldn't normally be reachable since the
-      // circle itself won't respond to taps when disabled, but kept
-      // as a safety net.
       return;
     }
 
@@ -145,10 +142,6 @@ class _FingerprintScreenState extends State<FingerprintScreen> {
                       ),
 
                       const SizedBox(height: 80),
-
-                      // Tappable fingerprint button — always visible,
-                      // but visually disabled if biometrics aren't
-                      // supported on this device.
                       Opacity(
                         opacity: _biometricAvailable ? 1.0 : 0.4,
                         child: GestureDetector(

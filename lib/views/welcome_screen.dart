@@ -72,8 +72,6 @@ class _WelcomeScreenState extends State<WelcomeScreen>
               ),
             ),
           ),
-
-          // Content on top
           MolecularLoader(
             primaryColor: colors.accent,
           ),

@@ -2,7 +2,6 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'signup_screen.dart';
-// import 'search_screen.dart';
 import 'menu_component.dart';
 import '../theme/app_colors.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -135,8 +134,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                 borderRadius: BorderRadius.circular(12),
                                 borderSide:  BorderSide(
                                     color: colors.accent,
-                                    width:
-                                        1), // teal on focus instead of purple
+                                    width:1),
                               ),
                             ),
                           ),
@@ -173,7 +171,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               borderRadius: BorderRadius.circular(12),
                               borderSide:  BorderSide(
                                   color: colors.accent,
-                                  width: 1), // teal on focus instead of purple
+                                  width: 1),
                             ),
                           ),
                         ),
@@ -184,11 +182,8 @@ class _LoginScreenState extends State<LoginScreen> {
                       width: double.infinity,
                       child: ElevatedButton(
                         onPressed: () async {
-                          // Trim spaces to avoid unexpected formatting errors
                           String email = _emailController.text.trim();
                           String password = _passwordController.text.trim();
-
-                          // Basic validation before calling Firebase
                           if (email.isEmpty || password.isEmpty) {
                             setState(() {
                               _errorMessage =
@@ -207,7 +202,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
                             if (!mounted) return;
                             final prefs = await SharedPreferences.getInstance();
-                            // await prefs.setBool('has_logged_in_before', true);
+                            await prefs.setBool('has_logged_in_before', true);
                             Navigator.pushReplacement(
                               context,
                               MaterialPageRoute(

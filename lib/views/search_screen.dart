@@ -166,7 +166,6 @@ class _SearchScreenState extends State<SearchScreen> {
               },
             ),
             onTap: () {
-              // Navigate to the ProteinViewer screen with the selected ligandId
               Navigator.push(
                 context,
                 MaterialPageRoute(

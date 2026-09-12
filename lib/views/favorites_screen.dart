@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../services/favorites_service.dart';
 import 'package:dotted_border/dotted_border.dart';
 import '../theme/app_colors.dart';
+import 'protein_viewer.dart';
 
 class FavoritesScreen extends StatefulWidget {
   const FavoritesScreen({super.key});
@@ -82,7 +83,6 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                   borderRadius: BorderRadius.circular(14),
                 ),
                 child: Column(
-                  // mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Padding(
@@ -154,8 +154,12 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
               size: 24,
             ),
             onTap: () {
-              // TODO: navigate to the protein detail / 3D view screen,
-              // passing ligandId
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => ProteinViewer(ligandId: ligandId),
+                ),
+              );
             },
           ),
         );

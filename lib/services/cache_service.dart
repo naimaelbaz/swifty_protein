@@ -1,4 +1,3 @@
-// lib/services/cache_service.dart
 import 'dart:convert';
 import 'dart:io';
 import 'package:path_provider/path_provider.dart';
@@ -28,10 +27,11 @@ class CacheService {
 
   static Future<void> saveLigand(Ligand ligand) async {
     final file = await _fileFor(ligand.id);
-
+    print('============================> ligand name: ${ligand.name}'); 
     final json = {
       'id': ligand.id,
       'name': ligand.name,
+      'formula': ligand.formula, 
       'atoms': ligand.atoms
           .map((a) => {
                 'id': a.id,
@@ -82,6 +82,7 @@ class CacheService {
       return Ligand(
         id: json['id'],
         name: json['name'],
+        formula: json['formula'] ?? '',
         atoms: atoms,
         bonds: bonds,
       );
@@ -105,7 +106,6 @@ class CacheService {
 
   static Future<int> getCachedCount() async {
     final dir = await _cacheDir();
-    if (!await dir.exists()) return 0;
     final files = await dir.list().toList();
     return files.length;
   }
@@ -114,6 +114,21 @@ class CacheService {
     final dir = await _cacheDir();
     if (await dir.exists()) {
       await dir.delete(recursive: true);
+    }
+  }
+
+  static Future<File?> getCachedCifFile(String ligandId) async {
+    try {
+      final directory = await getApplicationDocumentsDirectory();
+      final filePath = '${directory.path}/cif_cache/$ligandId.cif';
+      final file = File(filePath);
+
+      if (await file.exists()) {
+        return file;
+      }
+      return null;
+    } catch (e) {
+      return null;
     }
   }
 }
