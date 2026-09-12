@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -19,6 +20,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
   List<String> _favoritesLigands = [];
   List<String> _filteredFavLigands = [];
   bool _isLoading = true;
+  bool _hasError = false;
 
   @override
   void initState() {
@@ -33,14 +35,25 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
     super.dispose();
   }
 
-  void _loadFavLigand() async {
-    final fav = await FavoritesService.getFavorites();
-    print(fav);
-    setState(() {
-      _favoritesLigands = fav;
-      _filteredFavLigands = fav;
-      _isLoading = false;
-    });
+  Future<void> _loadFavLigand() async {
+    try {
+      final fav = await FavoritesService.getFavorites()
+          .timeout(const Duration(seconds: 5));
+      
+      if (!mounted) return;
+      setState(() {
+        _favoritesLigands = fav;
+        _filteredFavLigands = fav;
+        _isLoading = false;
+        _hasError = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _isLoading = false;
+        _hasError = true;
+      });
+    }
   }
 
   void _filterLigands(String query) {
@@ -53,8 +66,62 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
 
   Widget _buildListArea(AppColors colors) {
     if (_isLoading) {
-      return  Center(
+      return Center(
         child: CircularProgressIndicator(color: colors.accent),
+      );
+    }
+
+    if (_hasError) {
+      return Container(
+        width: double.infinity,
+        height: double.infinity,
+        decoration: BoxDecoration(
+          color: colors.surface,
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(22.0),
+          child: Center(
+            child: DottedBorder(
+              options: RoundedRectDottedBorderOptions(
+                color: colors.accent,
+                strokeWidth: 1,
+                dashPattern: const [5, 3],
+                radius: const Radius.circular(14),
+              ),
+              child: Container(
+                height: 80,
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  color: colors.accent.withValues(alpha: colors.transparent),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.only(left: 20, top: 8),
+                      child: Icon(
+                        Icons.warning_amber_rounded,
+                        color: colors.accent,
+                        size: 35,
+                      ),
+                    ),
+                    Center(
+                      child: Text(
+                        'Problem loading favorites. Please try again.',
+                        style: GoogleFonts.inter(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w400,
+                          color: colors.textSecondary,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
       );
     }
 
@@ -86,7 +153,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Padding(
-                      padding: EdgeInsets.only(left: 20, top: 8),
+                      padding: const EdgeInsets.only(left: 20, top: 8),
                       child: Icon(
                         _favoritesLigands.isEmpty
                             ? Icons.star_border_rounded
@@ -96,15 +163,17 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                       ),
                     ),
                     Center(
-                        child: Text(
-                      _favoritesLigands.isEmpty
-                          ? 'Tap ★ on any ligand to save it here'
-                          : 'No ligands matched your search.',
-                      style: GoogleFonts.inter(
+                      child: Text(
+                        _favoritesLigands.isEmpty
+                            ? 'Tap ★ on any ligand to save it here'
+                            : 'No ligands matched your search.',
+                        style: GoogleFonts.inter(
                           fontSize: 14,
                           fontWeight: FontWeight.w400,
-                          color: colors.textSecondary),
-                    ))
+                          color: colors.textSecondary,
+                        ),
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -113,12 +182,13 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
         ),
       );
     }
+
     return ListView.builder(
       itemCount: _filteredFavLigands.length,
       itemBuilder: (context, index) {
         final ligandId = _filteredFavLigands[index];
         return Container(
-          decoration:  BoxDecoration(
+          decoration: BoxDecoration(
             border: Border(
               bottom: BorderSide(color: colors.border, width: 0.5),
             ),
@@ -131,7 +201,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
               decoration: BoxDecoration(
                 color: colors.accent.withValues(alpha: colors.transparent),
                 borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: colors.border, width: 1)
+                border: Border.all(color: colors.border, width: 1),
               ),
               child: Image.asset(
                 'assets/images/ligandLogo.png',
@@ -167,8 +237,9 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
     );
   }
 
+  @override
   Widget build(BuildContext context) {
-  final colors = Theme.of(context).extension<AppColors>()!;
+    final colors = Theme.of(context).extension<AppColors>()!;
     return Scaffold(
       backgroundColor: colors.background,
       body: SafeArea(
@@ -183,77 +254,82 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
               left: 0,
               right: 0,
               child: Container(
-                  color: colors.background,
-                  padding: const EdgeInsets.all(15.0),
-                  child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                color: colors.background,
+                padding: const EdgeInsets.all(15.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Column(
                       children: [
-                          Column(children: [
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      'Favorites',
-                                      style: GoogleFonts.inter(
-                                        fontSize: 26,
-                                        fontWeight: FontWeight.w700,
-                                        color: colors.textPrimary,
-                                      ),
-                                    ),
-                                    Text(
-                                      '${_favoritesLigands.length} saved ${_favoritesLigands.length == 1 ? 'ligand' : 'ligands'}',
-                                      style: GoogleFonts.jetBrainsMono(
-                                        fontSize: 12,
-                                        color: colors.textSecondary,
-                                      ),
-                                    ),
-                                  ],
+                                Text(
+                                  'Favorites',
+                                  style: GoogleFonts.inter(
+                                    fontSize: 26,
+                                    fontWeight: FontWeight.w700,
+                                    color: colors.textPrimary,
+                                  ),
                                 ),
-                                Icon(
-                                  Icons.star_rounded,
-                                  color: Color(0xFFEF9F27),
-                                  size: 35,
+                                Text(
+                                  '${_favoritesLigands.length} saved ${_favoritesLigands.length == 1 ? 'ligand' : 'ligands'}',
+                                  style: GoogleFonts.jetBrainsMono(
+                                    fontSize: 12,
+                                    color: colors.textSecondary,
+                                  ),
                                 ),
                               ],
                             ),
-                            const SizedBox(height: 20),
-                            TextField(
-                              controller: _searchController,
-                              cursorColor: colors.secondary,
-                              cursorHeight: 15,
-                              onChanged: _filterLigands,
-                              style: TextStyle(color: colors.textPrimary),
-                              decoration: InputDecoration(
-                                prefixIcon: Icon(
-                                  Icons.search,
-                                  color: colors.secondary,
-                                  size: 20,
-                                ),
-                                filled: true,
-                                fillColor: colors.surface,
-                                hintText: 'Search ligands...',
-                                hintStyle: GoogleFonts.inter(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w400,
-                                  color: colors.secondary,
-                                ),
-                                enabledBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(14),
-                                  borderSide: BorderSide(
-                                      color: colors.border),
-                                ),
-                                focusedBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(14),
-                                  borderSide: BorderSide(
-                                      color: colors.accent, width: 1),
-                                ),
+                            const Icon(
+                              Icons.star_rounded,
+                              color: Color(0xFFEF9F27),
+                              size: 35,
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 20),
+                        TextField(
+                          controller: _searchController,
+                          cursorColor: colors.secondary,
+                          cursorHeight: 15,
+                          onChanged: _filterLigands,
+                          style: TextStyle(color: colors.textPrimary),
+                          decoration: InputDecoration(
+                            prefixIcon: Icon(
+                              Icons.search,
+                              color: colors.secondary,
+                              size: 20,
+                            ),
+                            filled: true,
+                            fillColor: colors.surface,
+                            hintText: 'Search ligands...',
+                            hintStyle: GoogleFonts.inter(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w400,
+                              color: colors.secondary,
+                            ),
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(14),
+                              borderSide: BorderSide(color: colors.border),
+                            ),
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(14),
+                              borderSide: BorderSide(
+                                color: colors.accent,
+                                width: 1,
                               ),
                             ),
-                          ]),
-                      ])),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
             ),
           ],
         ),
