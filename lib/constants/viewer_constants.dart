@@ -23,4 +23,7 @@ const Map<String, String> kAtomElementNames = {
   'I': 'Iodine',
   'FE': 'Iron',
   'ZN': 'Zinc',
+  'MG': 'Magnesium',
+  'CA': 'Calcium',
+  'K': 'Potassium',
 };

@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 
 class AppColors extends ThemeExtension<AppColors> {
   final Color background;
+  final Color background3d;
   final Color surface;
+  final Color proteinAccent;
   final Color secondary;
   final Color fillColor;
   final Color accent;
@@ -16,7 +18,9 @@ class AppColors extends ThemeExtension<AppColors> {
 
   const AppColors({
     required this.background,
+    required this.background3d,
     required this.surface,
+    required this.proteinAccent,
     required this.secondary,
     required this.fillColor,
     required this.accent,
@@ -30,7 +34,9 @@ class AppColors extends ThemeExtension<AppColors> {
 
   static const dark = AppColors(
     background: Color(0xFF030609),
+    background3d: Color(0xFF060b18),
     surface: Color(0xFF0F1526),
+    proteinAccent: Color(0xFFFFFFFF),
     secondary: Color(0xFF364D6A),
     fillColor: Color(0xFF1B2438),
     accent: Color(0xFF00C8B1),
@@ -44,7 +50,9 @@ class AppColors extends ThemeExtension<AppColors> {
 
   static const light = AppColors(
     background: Color(0xFFF5F7FA),
+    background3d: Color(0xFFF5F7FA),
     surface: Colors.white,
+    proteinAccent: Color(0xFF000000),
     secondary: Color(0XFFC0D0E2),
     fillColor: Color(0xFFE6EFF8),
     accent: Color(0xFF007A8E),
@@ -59,7 +67,9 @@ class AppColors extends ThemeExtension<AppColors> {
   @override
   AppColors copyWith({
     Color? background,
+    Color? background3d,
     Color? surface,
+    Color? proteinAccent,
     Color? secondary,
     Color? fillColor,
     Color? accent,
@@ -72,7 +82,9 @@ class AppColors extends ThemeExtension<AppColors> {
   }) {
     return AppColors(
       background: background ?? this.background,
+      background3d: background3d ?? this.background3d,
       surface: surface ?? this.surface,
+      proteinAccent: proteinAccent ?? this.proteinAccent,
       secondary: secondary ?? this.secondary,
       fillColor: fillColor ?? this.fillColor,
       accent: accent ?? this.accent,
@@ -90,7 +102,9 @@ class AppColors extends ThemeExtension<AppColors> {
     if (other is! AppColors) return this;
     return AppColors(
       background: Color.lerp(background, other.background, t)!,
+      background3d: Color.lerp(background3d, other.background3d, t)!,
       surface: Color.lerp(surface, other.surface, t)!,
+      proteinAccent: Color.lerp(proteinAccent, other.proteinAccent, t)!,
       secondary: Color.lerp(secondary, other.secondary, t)!,
       fillColor: Color.lerp(fillColor, other.fillColor, t)!,
       accent: Color.lerp(accent, other.accent, t)!,

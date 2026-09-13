@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../constants/viewer_constants.dart';
+import '../../theme/app_colors.dart';
 
 class InteractionModeDialog extends StatefulWidget {
   final String currentMode;
@@ -47,12 +48,14 @@ class _InteractionModeDialogState extends State<InteractionModeDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).extension<AppColors>()!;
+
     return Dialog(
-      backgroundColor: const Color(0xFF0E1829),
+      backgroundColor: colors.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(11),
         side: BorderSide(
-          color: const Color(0xFF1E2D46).withValues(alpha: 0.90),
+          color: colors.border,
         ),
       ),
       child: Padding(
@@ -70,7 +73,7 @@ class _InteractionModeDialogState extends State<InteractionModeDialog> {
                     Text(
                       'Interaction Mode',
                       style: GoogleFonts.inter(
-                        color: Colors.white,
+                        color: colors.textPrimary,
                         fontSize: 13,
                         fontWeight: FontWeight.bold,
                       ),
@@ -78,7 +81,7 @@ class _InteractionModeDialogState extends State<InteractionModeDialog> {
                     Text(
                       'Select how you interact with the model',
                       style: GoogleFonts.inter(
-                        color: const Color(0xFF5A7090),
+                        color: colors.textSecondary,
                         fontSize: 10,
                       ),
                     ),
@@ -91,12 +94,12 @@ class _InteractionModeDialogState extends State<InteractionModeDialog> {
                     width: 26,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      color: const Color(0xFFFFFFFF).withValues(alpha: 0.06),
-                      borderRadius: BorderRadius.circular(8),
+                      color: colors.proteinAccent.withValues(alpha: 0.05),
+                      borderRadius: BorderRadius.circular(7),
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.close,
-                      color: Color(0xFF5A7090),
+                      color: colors.textSecondary,
                       size: 14,
                     ),
                   ),
@@ -147,6 +150,7 @@ class _ModeOptionTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).extension<AppColors>()!;
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -155,12 +159,12 @@ class _ModeOptionTile extends StatelessWidget {
         decoration: BoxDecoration(
           color: isSelected
               ? accentColor.withValues(alpha: 0.09)
-              : const Color(0xFFFFFFFF).withValues(alpha: 0.04),
+              : colors.proteinAccent.withValues(alpha: 0.04),
           borderRadius: BorderRadius.circular(11),
           border: Border.all(
             color: isSelected
                 ? accentColor.withValues(alpha: 0.37)
-                : Colors.white.withValues(alpha: 0.07),
+                : colors.proteinAccent.withValues(alpha: 0.07),
           ),
         ),
         child: Row(
@@ -173,21 +177,21 @@ class _ModeOptionTile extends StatelessWidget {
               decoration: BoxDecoration(
                 color: isSelected
                     ? accentColor.withValues(alpha: 0.13)
-                    : const Color(0xFFFFFFFF).withValues(alpha: 0.04),
+                    : colors.proteinAccent.withValues(alpha: 0.04),
                 borderRadius: BorderRadius.circular(8),
                 border: Border.all(
                   color: isSelected
                       ? accentColor.withValues(alpha: 0.31)
-                      : Colors.white.withValues(alpha: 0.07),
+                      : colors.proteinAccent.withValues(alpha: 0.07),
                 ),
               ),
               child: Icon(
                 icon,
-                color: isSelected ? accentColor : const Color(0xFF5A7090),
+                color: isSelected ? accentColor : colors.textSecondary,
                 size: 20,
               ),
             ),
-            const SizedBox(width: 6),
+            const SizedBox(width: 8),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -195,7 +199,7 @@ class _ModeOptionTile extends StatelessWidget {
                   Text(
                     title,
                     style: GoogleFonts.inter(
-                      color: isSelected ? Colors.white : const Color(0xFF6A8098),
+                      color: isSelected ? colors.textPrimary : colors.textSecondary,
                       fontSize: 13,
                       fontWeight: FontWeight.bold,
                     ),
@@ -216,7 +220,7 @@ class _ModeOptionTile extends StatelessWidget {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: isSelected ? accentColor : Colors.white.withValues(alpha: 0.2),
+                  color: isSelected ? accentColor : colors.proteinAccent.withValues(alpha: 0.2),
                   width: 2,
                 ),
               ),

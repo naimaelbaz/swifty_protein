@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'search_screen.dart';
 import 'favorites_screen.dart';
 import 'settings_screen.dart';
+import 'comparision_screen.dart';
 import '../theme/app_colors.dart';
 
 
@@ -19,7 +20,7 @@ class _NavigationScreenState extends State<NavigationScreen>{
   final List<Widget> _screens = const [
     SearchScreen(),
     FavoritesScreen(),
-    FavoritesScreen(),
+    ComparisionScreen(),
     SettingsScreen()
   ];
 
@@ -68,6 +69,6 @@ class _NavigationScreenState extends State<NavigationScreen>{
         ),
       )
     );
-  } 
+  }
 }
 

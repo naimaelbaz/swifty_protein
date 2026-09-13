@@ -15,12 +15,15 @@
       body {
         width: 100%;
         height: 100%;
-        background: #060b18;
+        background-color: transparent !important;
+        background: transparent !important;
         overflow: hidden;
       }
       #container {
         width: 100vw;
         height: 100vh;
+        background-color: transparent !important;
+        background: transparent !important;
       }
     </style>
   </head>
@@ -62,10 +65,10 @@
         if (viewer) return true;
         try {
           viewer = $3Dmol.createViewer(document.getElementById("container"), {
-            backgroundColor: "#060B18",
             antialias: true,
             preserveDrawingBuffer: true,
           });
+          viewer.setBackgroundColor(0x000000, 0);
           window.viewer = viewer;
           let downX = 0,
             downY = 0;
@@ -113,6 +116,7 @@
 
           if (!initViewer()) return;
           viewer.clear();
+          viewer.setBackgroundColor(0x000000, 0);
 
           const model = viewer.addModel();
           const atomMap = {};

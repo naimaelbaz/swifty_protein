@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../constants/viewer_constants.dart';
 import '../../models/atom.dart';
+import '../../theme/app_colors.dart';
 
 class AtomInfoCard extends StatelessWidget {
   final Atom atom;
@@ -13,6 +14,7 @@ class AtomInfoCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).extension<AppColors>()!;
     final elementName = kAtomElementNames[atom.element] ?? 'Unknown';
 
     return Positioned(
@@ -22,7 +24,8 @@ class AtomInfoCard extends StatelessWidget {
         alignment: Alignment.center,
         padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
-          color: const Color(0xFF0E1527),
+          color: colors.surface,
+          // color: const Color(0xFF0E1527),
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
             color: const Color(0xFF4B8EF5).withValues(alpha: 0.40),

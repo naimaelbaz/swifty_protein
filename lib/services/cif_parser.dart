@@ -1,4 +1,6 @@
 import 'package:flutter/foundation.dart' show compute;
+import 'dart:async';
+import 'dart:io';
 import 'package:http/http.dart' as http;
 import "../models/ligand.dart";
 import "../models/atom.dart";
@@ -10,7 +12,7 @@ class CifFetchException implements Exception {
   CifFetchException(this.message);
 
   @override
-  String toString() => 'CifFetchException: $message';
+  String toString() => message;
 }
 
 Ligand _parseCifInBackground(Map<String, String> args) {
@@ -40,13 +42,34 @@ class CifParser {
       return cached;
     }
 
-    final response = await http.get(
-      Uri.parse(
-          'https://files.rcsb.org/ligands/view/${ligandId.toUpperCase()}.cif'),
-    );
+    // Not cached — fetch from network
+    http.Response response;
+    try {
+      response = await http.get(
+        Uri.parse('https://files.rcsb.org/ligands/view/${ligandId.toUpperCase()}.cif'),
+      ).timeout(const Duration(seconds: 15));
+    } on SocketException {
+      throw CifFetchException(
+        'No internet connection.\nPlease check your network settings and try again.',
+      );
+    } on http.ClientException {
+      throw CifFetchException(
+        'No internet connection.\nPlease check your network settings and try again.',
+      );
+    } on TimeoutException {
+      throw CifFetchException(
+        'Connection timed out.\nPlease check your internet connection and try again.',
+      );
+    } catch (e) {
+      throw CifFetchException(
+        'Unable to connect to server.\nPlease check your internet connection and try again.',
+      );
+    }
 
-    if (response.statusCode != 200) {
-      throw CifFetchException('Failed to fetch CIF data for ligand $ligandId');
+    if (response.statusCode == 404) {
+      throw CifFetchException('Molecule "$ligandId" was not found on the server.');
+    } else if (response.statusCode != 200) {
+      throw CifFetchException('Failed to load molecule (HTTP ${response.statusCode}). Please try again.');
     }
 
     final ligand = await compute(_parseCifInBackground, {

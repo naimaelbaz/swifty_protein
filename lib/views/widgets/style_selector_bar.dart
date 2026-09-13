@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../constants/viewer_constants.dart';
+import '../../theme/app_colors.dart';
 
 class StyleSelectorBar extends StatelessWidget {
   final String selectedStyle;
@@ -13,6 +14,8 @@ class StyleSelectorBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).extension<AppColors>()!;
+
     return Positioned(
       left: 16,
       bottom: 1,
@@ -21,10 +24,10 @@ class StyleSelectorBar extends StatelessWidget {
           alignment: Alignment.center,
           padding: const EdgeInsets.all(2),
           decoration: BoxDecoration(
-            color: const Color(0xFF121620),
-            borderRadius: BorderRadius.circular(16),
+            color: colors.fillColor,
+            borderRadius: BorderRadius.circular(13),
             border: Border.all(
-              color: Colors.white.withValues(alpha: 0.08),
+              color: colors.border,
             ),
           ),
           child: SingleChildScrollView(
@@ -46,7 +49,7 @@ class StyleSelectorBar extends StatelessWidget {
                       ),
                       decoration: BoxDecoration(
                         color: isSelected
-                            ? const Color(0xFF16B294)
+                            ? colors.accent
                             : Colors.transparent,
                         borderRadius: BorderRadius.circular(12),
                       ),
