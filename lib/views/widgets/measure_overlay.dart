@@ -108,13 +108,13 @@ class MeasureOverlay extends StatelessWidget {
                         vertical: 4,
                       ),
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.08),
+                        color: colors.proteinAccent.withValues(alpha: 0.08),
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: Text(
                         'Clear',
                         style: GoogleFonts.inter(
-                          color: Colors.white70,
+                          color: colors.textPrimary,
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
                         ),

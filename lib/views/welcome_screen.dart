@@ -19,7 +19,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
     super.initState();
     _rotationController = AnimationController(
       vsync: this,
-      duration: const Duration(seconds: 12),
+      duration: const Duration(seconds: 2),
     )..repeat();
   }
 
@@ -46,7 +46,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
     final backgroundImage = isDark
         ? 'assets/images/background.png'
         : 'assets/images/backgroundLight.png';
-    final RadialGradient centerGradient = 
+    final RadialGradient centerGradient =
         RadialGradient(
           center: Alignment.center,
           radius: 1.0,
