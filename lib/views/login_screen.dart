@@ -59,7 +59,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   children: [
                     SizedBox(height: 60),
                     Image.asset(
-                      'assets/images/atom_lgo.svg',
+                      'assets/images/atom_logo.png',
                       width: 100,
                       height: 90,
                       fit: BoxFit.contain,
