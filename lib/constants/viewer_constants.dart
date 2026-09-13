@@ -49,4 +49,3 @@ const Map<String, String> kAtomElementNames = {
   'XE': 'Xenon',
   'YB': 'Ytterbium',
 };
-
