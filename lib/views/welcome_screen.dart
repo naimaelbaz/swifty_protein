@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../views/loader_screen.dart';
 import '../theme/app_colors.dart';
+import './widgets/atom_logo_widget.dart'; // Import the widget above
 
 class WelcomeScreen extends StatefulWidget {
   const WelcomeScreen({super.key});
@@ -19,14 +20,13 @@ class _WelcomeScreenState extends State<WelcomeScreen>
     super.initState();
     _rotationController = AnimationController(
       vsync: this,
-      duration: const Duration(seconds: 2),
+      duration: const Duration(seconds: 5),
     )..repeat();
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    precacheImage(const AssetImage('assets/images/logo.png'), context);
     precacheImage(const AssetImage('assets/images/background.png'), context);
     precacheImage(
         const AssetImage('assets/images/backgroundLight.png'), context);
@@ -46,19 +46,19 @@ class _WelcomeScreenState extends State<WelcomeScreen>
     final backgroundImage = isDark
         ? 'assets/images/background.png'
         : 'assets/images/backgroundLight.png';
-    final RadialGradient centerGradient =
-        RadialGradient(
-          center: Alignment.center,
-          radius: 1.0,
-          colors: [
-            isDark
-                ? const Color.fromARGB(255, 33, 56, 104)
-                : const Color.fromARGB(255, 165, 219, 232),
-            (isDark ? const Color(0xFF0D1629) : const Color(0xFFE4EEF9))
-                .withValues(alpha: 0.0),
-          ],
-          stops: const [0.0, 1.0],
-        );
+    final RadialGradient centerGradient = RadialGradient(
+      center: Alignment.center,
+      radius: 1.0,
+      colors: [
+        isDark
+            ? const Color.fromARGB(255, 33, 56, 104)
+            : const Color.fromARGB(255, 165, 219, 232),
+        (isDark ? const Color(0xFF0D1629) : const Color(0xFFE4EEF9))
+            .withValues(alpha: 0.0),
+      ],
+      stops: const [0.0, 1.0],
+    );
+
     return Scaffold(
       body: Stack(
         children: [
@@ -88,14 +88,10 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                     crossAxisAlignment: CrossAxisAlignment.center,
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      RotationTransition(
-                        turns: _rotationController,
-                        child: Image.asset(
-                          'assets/images/logo.png',
-                          width: 200,
-                          height: 120,
-                          fit: BoxFit.contain,
-                        ),
+                      AtomLogoWidget(
+                        animation: _rotationController,
+                        width: 220,
+                        height: 220,
                       ),
                       const SizedBox(height: 50),
                       Text(

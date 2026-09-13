@@ -119,7 +119,7 @@ class _FingerprintScreenState extends State<FingerprintScreen> {
                       const SizedBox(height: 40),
 
                       Image.asset(
-                        'assets/images/logo.png',
+                        'assets/images/atom_logo.png',
                         width: 120,
                         height: 120,
                       ),

@@ -86,6 +86,7 @@ flutter:
     - assets/images/ligandLogo.png
     - assets/images/emptyLigandList.png
     - assets/images/backgroundLight.png
+    - assets/images/atom_logo.png
 
   #   - images/a_dot_ham.jpeg
 

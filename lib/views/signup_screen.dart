@@ -61,7 +61,7 @@ class _SignupScreenState extends State<SignupScreen> {
                 children: [
                   SizedBox(height: 60),
                   Image.asset(
-                    'assets/images/logo.png',
+                    'assets/images/atom_logo.png',
                     width: 100,
                     height: 90,
                     fit: BoxFit.contain,
