@@ -29,16 +29,60 @@ Swifty Protein provides researchers and students with mobile tools to inspect bi
 ## Architecture
 
 ```
-Swifty Protein
-├── Authentication         # Biometric + credential-based login, secure storage
-├── Networking              # Async fetch of .cif files from RCSB
-│   └── https://files.rcsb.org/ligands/view/{ligand}.cif
-├── Parsing                 # Custom .cif parser → atoms, bonds, coordinates
-├── Ligand List              # Search, filter, favorites, compare
-├── 3D Rendering             # Ball-and-Stick / Space-Filling / Wireframe / Stick
-├── Caching                  # Offline storage of previously loaded ligands
-└── Settings                 # Theme, cache management, app info
+lib/
+├── constants/
+├── controllers/
+│   └── protein_viewer_controller.dart
+├── models/
+│   ├── atom.dart
+│   ├── bond.dart
+│   └── ligand.dart
+├── services/
+│   ├── biometric_service.dart
+│   ├── cache_service.dart
+│   ├── cif_parser.dart
+│   ├── favorites_service.dart
+│   ├── lifecycle_guard.dart
+│   ├── ligand_repository.dart
+│   └── share_export_service.dart
+├── theme/
+│   ├── app_colors.dart
+│   └── theme_controller.dart
+├── views/
+│   ├── widgets/
+│   │   ├── atom_info_card.dart
+│   │   ├── atom_logo_widget.dart
+│   │   ├── interaction_mode_dialog.dart
+│   │   ├── ligand_share_sheet.dart
+│   │   ├── measure_overlay.dart
+│   │   ├── style_selector_bar.dart
+│   │   ├── viewer_app_bar.dart
+│   │   └── viewer_state_overlay.dart
+│   ├── comparision_screen.dart
+│   ├── favorites_screen.dart
+│   ├── fingerprint_screen.dart
+│   ├── loader_screen.dart
+│   ├── login_screen.dart
+│   ├── menu_component.dart
+│   ├── onboarding_screen.dart
+│   ├── protein_comparison_view.dart
+│   ├── protein_viewer.dart
+│   ├── search_screen.dart
+│   ├── settings_screen.dart
+│   ├── signup_screen.dart
+│   └── welcome_screen.dart
+├── firebase_options.dart
+└── main.dart
 ```
+
+**Layer responsibilities:**
+- **`controllers/`** — App/business logic bridging services and views (e.g. `protein_viewer_controller.dart` drives the 3D viewer state).
+- **`models/`** — Core data classes for parsed ligand structures (`atom`, `bond`, `ligand`).
+- **`services/`** — Standalone, testable logic: biometric auth, `.cif` parsing, local caching, favorites persistence, ligand fetching (`ligand_repository`), sharing/export, and app lifecycle security (`lifecycle_guard`) that re-locks the app on background/resume.
+- **`theme/`** — Centralized color palette and theme (light/dark) management.
+- **`views/`** — Screens (onboarding, welcome, login/signup, fingerprint, search, protein viewer, comparison, favorites, settings) plus reusable `widgets/` for the 3D viewer UI (atom info cards, style selector, measurement overlay, share sheet, etc.).
+- **`firebase_options.dart`** — Generated Firebase configuration (used for authentication and/or backend storage).
+- **`main.dart`** — App entry point and route/dependency wiring.
 
 ## Getting Started
 
@@ -100,10 +144,13 @@ https://files.rcsb.org/ligands/view/{ligand}.cif
 ## Tech Notes
 
 - Built with **Flutter**, targeting iOS, Android, and Web from a single codebase.
+- Uses **Firebase** (see `firebase_options.dart`) for authentication and/or backend services.
 - 3D rendering is handled via a Flutter-compatible 3D rendering approach (e.g. a Flutter 3D/OpenGL package or platform channel bridging to SceneKit/Filament) — full game engines are not used.
-- Passwords are never stored in plain text; secure storage (`flutter_secure_storage`, backed by Keychain on iOS / KeyStore on Android) is used for credentials.
-- Biometric authentication is implemented via `local_auth` (Face ID/Touch ID on iOS, BiometricPrompt on Android), with a password fallback where biometrics are unavailable — not supported on Web.
-- All network and parsing operations run asynchronously (`Future`/`async`-`await`, isolates for heavy parsing) to keep the UI thread responsive.
+- `.cif` files are fetched via `ligand_repository.dart` and parsed by `cif_parser.dart` into `Atom`/`Bond`/`Ligand` models.
+- `biometric_service.dart` handles Face ID/Touch ID/fingerprint auth, with `lifecycle_guard.dart` re-enforcing login whenever the app returns from the background.
+- Passwords/credentials are never stored in plain text; secure storage is used where applicable.
+- `cache_service.dart` persists previously loaded ligands locally for offline access; `favorites_service.dart` manages the favorites list.
+- All network and parsing operations run asynchronously (`Future`/`async`-`await`) to keep the UI thread responsive.
 - Error states (no connection, 404, malformed file, timeout) are surfaced to the user with clear, actionable messages.
 
 ## About
@@ -115,4 +162,4 @@ This project was developed as part of the **42 Cursus**, focused on advanced mob
 
 ## License
 
-This project is distributed for educational purposes as part of the 42(1337) school curriculum.
+This project is distributed for educational purposes as part of the 42 school curriculum.
