@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:swifty_protain/views/signup_screen.dart';
 import '../views/fingerprint_screen.dart';
 import '../views/onboarding_screen.dart';
 import '../services/lifecycle_guard.dart';

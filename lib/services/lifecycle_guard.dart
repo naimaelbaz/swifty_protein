@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import '../views/fingerprint_screen.dart';
-import '../views/signup_screen.dart';
 
 class LifecycleGuard extends StatefulWidget {
   final Widget child;
@@ -40,7 +38,6 @@ class _LifecycleGuardState extends State<LifecycleGuard> {
   }
 
   Future<void> _forceReauthentication() async {
-    final prefs = await SharedPreferences.getInstance();
 
     if (!mounted) return;
 
@@ -48,7 +45,6 @@ class _LifecycleGuardState extends State<LifecycleGuard> {
       MaterialPageRoute(
         builder: (context) => 
             const LifecycleGuard(child: FingerprintScreen())
-            // : const LifecycleGuard(child: SignupScreen()),
       ),
       (route) => false,
     );

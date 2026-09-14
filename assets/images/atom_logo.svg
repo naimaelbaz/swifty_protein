@@ -1,0 +1,113 @@
+<svg
+  viewBox="0 0 200 200"
+  width="480"
+  height="480"
+  xmlns="http://www.w3.org/2000/svg"
+  aria-label="Bohr atomic model logo"
+>
+  <defs>
+    <!-- Sphere gradient for nucleus — highlight at top-left -->
+    <radialGradient id="nucleusGrad" cx="35%" cy="30%" r="65%">
+      <stop offset="0%" stop-color="#7FFFF0" />
+      <stop offset="45%" stop-color="#00C8B1" />
+      <stop offset="100%" stop-color="#005F6B" />
+    </radialGradient>
+
+    <!-- Same sphere treatment for electrons -->
+    <radialGradient id="electronGrad" cx="35%" cy="30%" r="65%">
+      <stop offset="0%" stop-color="#7FFFF0" />
+      <stop offset="45%" stop-color="#00C8B1" />
+      <stop offset="100%" stop-color="#005F6B" />
+    </radialGradient>
+
+    <!-- Soft drop-shadow filter for the orbital rings -->
+    <filter id="orbShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="1" dy="2" stdDeviation="2" flood-color="#003D47" flood-opacity="0.4" />
+    </filter>
+
+    <!-- Stronger shadow under nucleus -->
+    <filter id="nucShadow" x="-40%" y="-40%" width="180%" height="180%">
+      <feDropShadow dx="2" dy="3" stdDeviation="3" flood-color="#003D47" flood-opacity="0.45" />
+    </filter>
+  </defs>
+
+  <!-- Layer 1: Orbital paths with shadow for depth -->
+  <ellipse
+    cx="100"
+    cy="100"
+    rx="72"
+    ry="24"
+    stroke="#007A8E"
+    stroke-width="2.5"
+    fill="none"
+    filter="url(#orbShadow)"
+    transform="rotate(30 100 100)"
+  />
+  <ellipse
+    cx="100"
+    cy="100"
+    rx="72"
+    ry="24"
+    stroke="#007A8E"
+    stroke-width="2.5"
+    fill="none"
+    filter="url(#orbShadow)"
+    transform="rotate(150 100 100)"
+  />
+  <ellipse
+    cx="100"
+    cy="100"
+    rx="72"
+    ry="24"
+    stroke="#007A8E"
+    stroke-width="2.5"
+    fill="none"
+    filter="url(#orbShadow)"
+    transform="rotate(270 100 100)"
+  />
+
+  <!-- Layer 2: Electrons with sphere gradient -->
+  <circle
+    cx="172"
+    cy="100"
+    r="7"
+    fill="url(#electronGrad)"
+    filter="url(#nucShadow)"
+    transform="rotate(30 100 100)"
+  />
+  <circle
+    cx="172"
+    cy="100"
+    r="7"
+    fill="url(#electronGrad)"
+    filter="url(#nucShadow)"
+    transform="rotate(150 100 100)"
+  />
+  <circle
+    cx="172"
+    cy="100"
+    r="7"
+    fill="url(#electronGrad)"
+    filter="url(#nucShadow)"
+    transform="rotate(270 100 100)"
+  />
+
+  <!-- Layer 3: Nucleus with sphere gradient and shadow -->
+  <circle
+    cx="100"
+    cy="100"
+    r="18"
+    fill="url(#nucleusGrad)"
+    filter="url(#nucShadow)"
+  />
+
+  <!-- Specular glint on nucleus -->
+  <ellipse
+    cx="95"
+    cy="93"
+    rx="6"
+    ry="4"
+    fill="white"
+    opacity="0.35"
+  />
+</svg>

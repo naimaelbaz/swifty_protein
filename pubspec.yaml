@@ -64,7 +64,8 @@ dev_dependencies:
 flutter_launcher_icons:
   android: true
   ios: true
-  image_path: "assets/images/logo.png"
+  image_path: "assets/images/atom_logo.png"
+  remove_alpha_ios: true
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -86,6 +87,7 @@ flutter:
     - assets/images/ligandLogo.png
     - assets/images/emptyLigandList.png
     - assets/images/backgroundLight.png
+    - assets/images/atom_logo.png
 
   #   - images/a_dot_ham.jpeg
 
