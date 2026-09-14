@@ -67,15 +67,22 @@ class CifParser {
     }
 
     if (response.statusCode == 404) {
-      throw CifFetchException('Molecule "$ligandId" was not found on the server.');
+      throw CifFetchException('Ligand not found (404). This ligand may not exist in the database.');
     } else if (response.statusCode != 200) {
       throw CifFetchException('Failed to load molecule (HTTP ${response.statusCode}). Please try again.');
     }
 
-    final ligand = await compute(_parseCifInBackground, {
-      'cifData': response.body,
-      'ligandId': ligandId,
-    });
+    Ligand ligand;
+    try {
+      ligand = await compute(_parseCifInBackground, {
+        'cifData': response.body,
+        'ligandId': ligandId,
+      });
+    } catch (e) {
+      throw CifFetchException(
+        'Failed to parse ligand data. The file may be corrupted.',
+      );
+    }
 
     await CacheService.saveLigand(ligand);
 
