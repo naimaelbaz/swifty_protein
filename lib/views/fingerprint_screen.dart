@@ -40,21 +40,48 @@ class _FingerprintScreenState extends State<FingerprintScreen> {
     }
   }
 
-  void _showAlert(String title, String message) {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(title),
-        content: Text(message),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('OK'),
+    void _showAlert(String title, String message) {
+      final colors = Theme.of(context).extension<AppColors>()!;
+
+      showDialog(
+        context: context,
+        builder: (context) => AlertDialog(
+          backgroundColor: colors.surface,
+          surfaceTintColor: Colors.transparent, // Prevents Material 3 tint overlay
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+            side: BorderSide(color: colors.border.withValues(alpha: 0.3)),
           ),
-        ],
-      ),
-    );
-  }
+          title: Text(
+            title,
+            style: GoogleFonts.inter(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              color: colors.textPrimary,
+            ),
+          ),
+          content: Text(
+            message,
+            style: GoogleFonts.inter(
+              fontSize: 14,
+              color: colors.textSecondary,
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text(
+                'OK',
+                style: GoogleFonts.inter(
+                  color: colors.accent,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
 
   Future<void> _handleFingerprintTap() async {
     if (!_biometricAvailable) {
