@@ -65,8 +65,8 @@
         if (viewer) return true;
         try {
           viewer = $3Dmol.createViewer(document.getElementById("container"), {
-            antialias: true,
-            preserveDrawingBuffer: true,
+            // antialias: true,
+            // preserveDrawingBuffer: true,
           });
           viewer.setBackgroundColor(0x000000, 0);
           window.viewer = viewer;
