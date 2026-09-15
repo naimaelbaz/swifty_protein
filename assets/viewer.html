@@ -410,17 +410,14 @@
       window.addEventListener("load", () => {
         initViewer();
         if (viewer) viewer.resize();
-        if (window.__LIGAND_DATA__) {
-          setTimeout(() => window.renderLigand(window.__LIGAND_DATA__), 300);
-        }
       });
 
-      window.addEventListener("resize", () => {
-        if (viewer) {
-          viewer.resize();
-          viewer.render();
-        }
-      });
+      // window.addEventListener("resize", () => {
+      //   if (viewer) {
+      //     viewer.resize();
+      //     viewer.render();
+      //   }
+      // });
     </script>
   </body>
 </html>
