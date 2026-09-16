@@ -41,6 +41,7 @@ class _NavigationScreenState extends State<NavigationScreen>{
     );
   }
 
+  @override
   Widget build(BuildContext context){
     final colors = Theme.of(context).extension<AppColors>()!;
     return Scaffold(
