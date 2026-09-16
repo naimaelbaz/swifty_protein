@@ -79,232 +79,256 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                   const SizedBox(height: 32),
                   if (_errorMessage != null)
-                    Column(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: colors.errorMsg
-                                .withValues(alpha: colors.transparent),
-                            borderRadius: BorderRadius.circular(8),
-                            border: Border.all(color: colors.errorMsg),
-                          ),
-                          child: Row(
-                            children: [
-                              Icon(Icons.error, color: colors.errorMsg),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Text(
-                                  _errorMessage!,
-                                  style: TextStyle(color: colors.errorMsg),
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(
+                        maxWidth: 800,
+                      ),
+                      child: Column(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color: colors.errorMsg
+                                  .withValues(alpha: colors.transparent),
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(color: colors.errorMsg),
+                            ),
+                            child: Row(
+                              children: [
+                                Icon(Icons.error, color: colors.errorMsg),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    _errorMessage!,
+                                    style: TextStyle(color: colors.errorMsg),
+                                  ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                        ],
+                      ),
+                    ),
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      maxWidth: 800,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'USERNAME',
+                          style: GoogleFonts.inter(
+                            fontSize: 11,
+                            color: colors.textSecondary,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
-                        const SizedBox(height: 16),
+                        const SizedBox(height: 6),
+                        TextField(
+                          controller: _usernameController,
+                          cursorColor: colors.accent,
+                          cursorHeight: 15,
+                          cursorRadius: const Radius.circular(5),
+                          decoration: InputDecoration(
+                            filled: true,
+                            fillColor: colors.fillColor,
+                            hintText: 'username',
+                            hintStyle: GoogleFonts.inter(
+                              color: colors.secondary,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w400,
+                            ),
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                              borderSide: BorderSide(color: colors.border),
+                            ),
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                              borderSide: BorderSide(
+                                color: colors.accent,
+                                width: 1,
+                              ),
+                            ),
+                          ),
+                        ),
                       ],
                     ),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'USERNAME',
-                        style: GoogleFonts.inter(
-                          fontSize: 11,
-                          color: colors.textSecondary,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      TextField(
-                        controller: _usernameController,
-                        cursorColor: colors.accent,
-                        cursorHeight: 15,
-                        cursorRadius: const Radius.circular(5),
-                        decoration: InputDecoration(
-                          filled: true,
-                          fillColor: colors.fillColor,
-                          hintText: 'username',
-                          hintStyle: GoogleFonts.inter(
-                            color: colors.secondary,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w400,
-                          ),
-                          enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                            borderSide: BorderSide(color: colors.border),
-                          ),
-                          focusedBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                            borderSide: BorderSide(
-                              color: colors.accent,
-                              width: 1,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
                   ),
                   const SizedBox(height: 16),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'PASSWORD',
-                        style: GoogleFonts.inter(
-                          fontSize: 11,
-                          color: colors.textSecondary,
-                          fontWeight: FontWeight.w700,
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      maxWidth: 800,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'PASSWORD',
+                          style: GoogleFonts.inter(
+                            fontSize: 11,
+                            color: colors.textSecondary,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 6),
-                      TextField(
-                        controller: _passwordController,
-                        obscureText: true,
-                        cursorColor: colors.accent,
-                        cursorHeight: 15,
-                        cursorRadius: const Radius.circular(5),
-                        decoration: InputDecoration(
-                          filled: true,
-                          fillColor: colors.fillColor,
-                          hintText: 'Enter password',
-                          hintStyle: GoogleFonts.inter(
-                            color: colors.secondary,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w400,
-                          ),
-                          enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                            borderSide: BorderSide(color: colors.border),
-                          ),
-                          focusedBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                            borderSide: BorderSide(
-                              color: colors.accent,
-                              width: 1,
+                        const SizedBox(height: 6),
+                        TextField(
+                          controller: _passwordController,
+                          obscureText: true,
+                          cursorColor: colors.accent,
+                          cursorHeight: 15,
+                          cursorRadius: const Radius.circular(5),
+                          decoration: InputDecoration(
+                            filled: true,
+                            fillColor: colors.fillColor,
+                            hintText: 'Enter password',
+                            hintStyle: GoogleFonts.inter(
+                              color: colors.secondary,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w400,
                             ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 32),
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton(
-                      onPressed: () async {
-                        String username = _usernameController.text.trim();
-                        String password = _passwordController.text.trim();
-
-                        setState(() {
-                          _errorMessage = null;
-                        });
-
-                        if (username.isEmpty || password.isEmpty) {
-                          setState(() {
-                            _errorMessage =
-                                'Please enter both username and password.';
-                          });
-                          return;
-                        }
-
-                        final String internalEmail =
-                            '${username.toLowerCase()}@swiftyprotein.com';
-
-                        try {
-                          await FirebaseAuth.instance
-                              .signInWithEmailAndPassword(
-                            email: internalEmail,
-                            password: password,
-                          );
-
-                          if (!mounted) return;
-                          final prefs = await SharedPreferences.getInstance();
-                          await prefs.setBool('has_logged_in_before', true);
-
-                          Navigator.pushReplacement(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => const LifecycleGuard(
-                                child: NavigationScreen(),
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                              borderSide: BorderSide(color: colors.border),
+                            ),
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                              borderSide: BorderSide(
+                                color: colors.accent,
+                                width: 1,
                               ),
                             ),
-                          );
-                        } on FirebaseAuthException catch (e) {
-                          setState(() {
-                            switch (e.code) {
-                              case 'user-not-found':
-                              case 'wrong-password':
-                              case 'invalid-credential':
-                                _errorMessage =
-                                    'Incorrect username or password.';
-                                break;
-                              default:
-                                _errorMessage = e.message ??
-                                    'An authentication error occurred.';
-                            }
-                          });
-                        } catch (e) {
-                          setState(() {
-                            _errorMessage =
-                                'An unexpected error occurred. Please try again.';
-                          });
-                        }
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: colors.accent,
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(vertical: 18),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
+                          ),
                         ),
-                      ),
-                      child: Text(
-                        'Login',
-                        style: GoogleFonts.inter(
-                          fontSize: 14,
-                          color: colors.textPrimary,
-                          fontWeight: FontWeight.w600,
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 32),
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      maxWidth: 800,
+                    ),
+                    child: SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton(
+                        onPressed: () async {
+                          String username = _usernameController.text.trim();
+                          String password = _passwordController.text.trim();
+
+                          setState(() {
+                            _errorMessage = null;
+                          });
+
+                          if (username.isEmpty || password.isEmpty) {
+                            setState(() {
+                              _errorMessage =
+                                  'Please enter both username and password.';
+                            });
+                            return;
+                          }
+
+                          final String internalEmail =
+                              '${username.toLowerCase()}@swiftyprotein.com';
+
+                          try {
+                            await FirebaseAuth.instance
+                                .signInWithEmailAndPassword(
+                              email: internalEmail,
+                              password: password,
+                            );
+
+                            if (!mounted) return;
+                            final prefs = await SharedPreferences.getInstance();
+                            await prefs.setBool('has_logged_in_before', true);
+
+                            Navigator.pushReplacement(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => const LifecycleGuard(
+                                  child: NavigationScreen(),
+                                ),
+                              ),
+                            );
+                          } on FirebaseAuthException catch (e) {
+                            setState(() {
+                              switch (e.code) {
+                                case 'user-not-found':
+                                case 'wrong-password':
+                                case 'invalid-credential':
+                                  _errorMessage =
+                                      'Incorrect username or password.';
+                                  break;
+                                default:
+                                  _errorMessage = e.message ??
+                                      'An authentication error occurred.';
+                              }
+                            });
+                          } catch (e) {
+                            setState(() {
+                              _errorMessage =
+                                  'An unexpected error occurred. Please try again.';
+                            });
+                          }
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: colors.accent,
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(vertical: 18),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                        child: Text(
+                          'Login',
+                          style: GoogleFonts.inter(
+                            fontSize: 14,
+                            color: Colors.white,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                     ),
                   ),
                   const SizedBox(height: 12),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        "Don't have an account?",
-                        style: GoogleFonts.inter(
-                          fontSize: 13,
-                          color: colors.textSecondary,
-                          fontWeight: FontWeight.w400,
-                        ),
-                      ),
-                      TextButton(
-                        onPressed: () {
-                          Navigator.pushReplacement(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => const SignupScreen(),
-                            ),
-                          );
-                        },
-                        style: TextButton.styleFrom(
-                          foregroundColor: colors.accent,
-                          overlayColor: Colors.transparent,
-                        ),
-                        child: Text(
-                          'Sign up',
+                  SizedBox(
+                    width: double.infinity,
+                    child: Wrap(
+                      alignment: WrapAlignment.center,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Text(
+                          "Don't have an account?",
                           style: GoogleFonts.inter(
                             fontSize: 13,
-                            color: colors.accent,
-                            fontWeight: FontWeight.w700,
+                            color: colors.textSecondary,
+                            fontWeight: FontWeight.w400,
                           ),
                         ),
-                      ),
-                    ],
+                        TextButton(
+                          onPressed: () {
+                            Navigator.pushReplacement(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => const SignupScreen(),
+                              ),
+                            );
+                          },
+                          style: TextButton.styleFrom(
+                            foregroundColor: colors.accent,
+                            overlayColor: Colors.transparent,
+                          ),
+                          child: Text(
+                            'Sign up',
+                            style: GoogleFonts.inter(
+                              fontSize: 13,
+                              color: colors.accent,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),

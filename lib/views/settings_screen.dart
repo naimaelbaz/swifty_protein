@@ -76,13 +76,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return '$_cachedCount $itemLabel ($sizeInMB MB)';
   }
 
-  @override
+@override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<AppColors>()!;
     return Scaffold(
       backgroundColor: colors.background,
       body: SafeArea(
-        child: Padding(
+        child: Align(
+          alignment: Alignment.topCenter,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              maxWidth: 800,
+            ),
+            child:SingleChildScrollView(
           padding: const EdgeInsets.all(24.0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -134,7 +140,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           activeTrackColor: const Color(0xFF1D9E75),
                           inactiveTrackColor: const Color(0xFFCDD9ED),
                           onChanged: (isDark) {
-                            print('---------------> themeNotifier value: ${themeNotifier.value}');
                             setTheme(isDark ? ThemeMode.dark : ThemeMode.light);
                           },
                         );
@@ -233,13 +238,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             color: colors.textSecondary,
                             height: 1.5,
                           ),
+                            ),
+                          ],
                         ),
                       ],
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
       ),

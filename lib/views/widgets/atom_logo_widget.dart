@@ -34,7 +34,6 @@ class AtomLogoPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    // Scaled coordinates based on the 200x200 viewBox from Figma
     final center = Offset(size.width / 2, size.height / 2);
     final scale = size.width / 200.0;
 
@@ -98,35 +97,29 @@ class AtomLogoPainter extends CustomPainter {
         width: 12 * scale,
         height: 8 * scale,
       ),
-      Paint()..color = Colors.white.withOpacity(0.35),
+      Paint()..color = Colors.white.withValues(alpha: 0.35),
     );
 
 
     for (int i = 0; i < rotations.length; i++) {
       final ringAngle = rotations[i];
 
-      // Dynamic parametric angle along ellipse t = progress * 2*PI + offset
       final t = (progress * 2 * math.pi) + (i * 2 * math.pi / 3);
 
-      // Ellipse parametric position before rotation
       final localX = rx * math.cos(t);
       final localY = ry * math.sin(t);
 
-      // Rotate around nucleus center
       final rotatedX = center.dx + (localX * math.cos(ringAngle) - localY * math.sin(ringAngle));
       final rotatedY = center.dy + (localX * math.sin(ringAngle) + localY * math.cos(ringAngle));
       final electronPos = Offset(rotatedX, rotatedY);
 
-      // Electron Drop Shadow
       canvas.drawCircle(
         electronPos + Offset(1.5 * scale, 2 * scale),
         electronR,
         Paint()
-          ..color = const Color(0xFF003D47).withOpacity(0.4)
+          ..color = const Color(0xFF003D47).withValues(alpha: 0.4)
           ..maskFilter = MaskFilter.blur(BlurStyle.normal, 2 * scale),
       );
-
-      // Electron Radial Gradient
       final electronPaint = Paint()
         ..shader = RadialGradient(
           colors: const [lightCyan, cyanColor, darkTeal],

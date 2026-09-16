@@ -40,36 +40,42 @@ class _NavigationScreenState extends State<NavigationScreen>{
       ),
     );
   }
-
-  @override
-  Widget build(BuildContext context){
+@override
+  Widget build(BuildContext context) {
     final colors = Theme.of(context).extension<AppColors>()!;
     return Scaffold(
       body: _screens[_selectedIndex],
-      bottomNavigationBar: Container(
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        width: double.infinity,
-        height: 65,
-        decoration: BoxDecoration(
-          color: colors.surface,
-          border: Border(
-            top: BorderSide(
-              color: colors.border,
-              width: 1,
-            )
+      bottomNavigationBar: SizedBox(
+        height: 65, 
+        child: Align(
+          alignment: Alignment.center,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 800),
+            child: Container(
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              width: double.infinity,
+              decoration: BoxDecoration(
+                color: colors.surface,
+                border: Border(
+                  top: BorderSide(
+                    color: colors.border,
+                    width: 1,
+                  ),
+                ),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                children: [
+                  _buildNavItem(Icons.scatter_plot, 'Ligands', 0),
+                  _buildNavItem(Icons.star_border, 'Favorites', 1),
+                  _buildNavItem(Icons.view_column, 'Compare', 2),
+                  _buildNavItem(Icons.settings, 'Settings', 3),
+                ],
+              ),
+            ),
           ),
         ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceAround,
-          children: [
-            _buildNavItem(Icons.scatter_plot, 'Ligands', 0),
-            _buildNavItem(Icons.star_border, 'Favorites', 1),
-            _buildNavItem(Icons.view_column, 'Compare', 2),
-            _buildNavItem(Icons.settings, 'Settings', 3),
-          ],
-        ),
-      )
+      ),
     );
   }
 }
-
