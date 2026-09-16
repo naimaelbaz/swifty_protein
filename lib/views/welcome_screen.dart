@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../views/loader_screen.dart';
 import '../theme/app_colors.dart';
-import './widgets/atom_logo_widget.dart'; // Import the widget above
+import './widgets/atom_logo_widget.dart';
 
 class WelcomeScreen extends StatefulWidget {
   const WelcomeScreen({super.key});

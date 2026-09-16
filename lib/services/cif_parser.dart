@@ -42,7 +42,6 @@ class CifParser {
       return cached;
     }
 
-    // Not cached — fetch from network
     http.Response response;
     try {
       response = await http.get(
@@ -133,7 +132,6 @@ class CifParser {
     return regex.allMatches(line).map((m) => m.group(0)!).toList();
   }
 
-  /// Resolves valid double coordinates, treating '?' and missing keys as invalid.
   static double _parseCoordinate(
       Map<String, String> tokens, String primaryKey, String fallbackKey) {
     final primaryVal = tokens[primaryKey];
@@ -154,7 +152,6 @@ class CifParser {
     int startIndex = -1;
     bool isLoop = false;
 
-    // Find starting point for atom definitions
     for (int i = 0; i < lines.length; i++) {
       final line = lines[i].trim();
       if (line.startsWith('_chem_comp_atom.')) {
@@ -168,7 +165,6 @@ class CifParser {
 
     if (startIndex == -1) return ([], 0);
 
-    // PATH 1: Key-Value Format (Single-atom ligands like ZN, CA, CL)
     if (!isLoop) {
       Map<String, String> tokens = {};
       int j = startIndex;
@@ -198,7 +194,6 @@ class CifParser {
       return ([atom], j);
     }
 
-    // PATH 2: Standard Loop Table Format
     List<String> columns = [];
     int j = startIndex;
     while (j < lines.length && lines[j].trim().startsWith('_chem_comp_atom.')) {
@@ -257,7 +252,6 @@ class CifParser {
       }
     }
 
-    // Safely returns an empty list for ligands without bond tables (e.g. ZN)
     if (startIndex == -1) return [];
 
     List<String> columns = [];

@@ -153,13 +153,6 @@ class _ComparisionScreenState extends State<ComparisionScreen> {
                   )
                 : null,
             onTap: () {
-              // Navigate to the ProteinViewer screen with the selected ligandId
-              // Navigator.push(
-              //   context,
-              //   MaterialPageRoute(
-              //     builder: (context) => ProteinViewer(ligandId: ligandId),
-              //   ),
-              // );
               setState(() {
                 if (_selectedIds.contains(ligandId)) {
                   _selectedIds.remove(ligandId);
