@@ -203,111 +203,117 @@ class _ComparisionScreenState extends State<ComparisionScreen> {
         ),
       ) : null,
       body: SafeArea(
-        child: Column(
-          children: [
-            Container(
-              color: colors.background,
-              padding: const EdgeInsets.all(15.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        child: Align(
+          alignment: Alignment.topCenter,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 800),
+            child: Column(
+              children: [
+                Container(
+                  color: colors.background,
+                  padding: const EdgeInsets.all(15.0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(
-                            'Compare',
-                            style: GoogleFonts.inter(
-                              fontSize: 26,
-                              fontWeight: FontWeight.w700,
-                              color: colors.textPrimary,
-                            ),
-                          ),
-                          Text(
-                            _selectedIds.isEmpty
-                                ? 'Select 2 ligands to compare'
-                                : _selectedIds.length == 1
-                                    ? '1 of 2 ligands selected'
-                                    : 'Ready to compare (2/2)',
-                            style: GoogleFonts.jetBrainsMono(
-                              fontSize: 12,
-                              color: _selectedIds.length == 2
-                                  ? colors.accent
-                                  : colors.textSecondary,
-                            ),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Compare',
+                                style: GoogleFonts.inter(
+                                  fontSize: 26,
+                                  fontWeight: FontWeight.w700,
+                                  color: colors.textPrimary,
+                                ),
+                              ),
+                              Text(
+                                _selectedIds.isEmpty
+                                    ? 'Select 2 ligands to compare'
+                                    : _selectedIds.length == 1
+                                        ? '1 of 2 ligands selected'
+                                        : 'Ready to compare (2/2)',
+                                style: GoogleFonts.jetBrainsMono(
+                                  fontSize: 12,
+                                  color: _selectedIds.length == 2
+                                      ? colors.accent
+                                      : colors.textSecondary,
+                                ),
+                              ),
+                            ],
                           ),
                         ],
                       ),
+                      const SizedBox(height: 20),
+                      TextField(
+                        controller: _searchController,
+                        cursorColor: colors.secondary,
+                        cursorHeight: 15,
+                        onChanged: _filterLigands,
+                        style: TextStyle(color: colors.textPrimary),
+                        decoration: InputDecoration(
+                          prefixIcon: Icon(
+                            Icons.search,
+                            color: colors.secondary,
+                            size: 20,
+                          ),
+                          filled: true,
+                          fillColor: colors.surface,
+                          hintText: 'Search ligands...',
+                          hintStyle: GoogleFonts.inter(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w400,
+                            color: colors.secondary,
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(14),
+                            borderSide: BorderSide(color: colors.border),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(14),
+                            borderSide: BorderSide(color: colors.accent, width: 1),
+                          ),
+                        ),
+                      ),
+                      if (_selectedIds.isNotEmpty) ...[
+                        const SizedBox(height: 10),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          children: _selectedIds
+                              .map((id) => Padding(
+                                    padding: const EdgeInsets.only(right: 10),
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 8, vertical: 4),
+                                      decoration: BoxDecoration(
+                                        color: colors.surface,
+                                        borderRadius: BorderRadius.circular(8),
+                                        border: Border.all(color: colors.border),
+                                      ),
+                                      child: Text(
+                                        id,
+                                        style: GoogleFonts.jetBrainsMono(
+                                          color: colors.textPrimary,
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w400,
+                                        ),
+                                      ),
+                                    ),
+                                  ))
+                              .toList(),
+                        ),
+                      ],
                     ],
                   ),
-                  const SizedBox(height: 20),
-                  TextField(
-                    controller: _searchController,
-                    cursorColor: colors.secondary,
-                    cursorHeight: 15,
-                    onChanged: _filterLigands,
-                    style: TextStyle(color: colors.textPrimary),
-                    decoration: InputDecoration(
-                      prefixIcon: Icon(
-                        Icons.search,
-                        color: colors.secondary,
-                        size: 20,
-                      ),
-                      filled: true,
-                      fillColor: colors.surface,
-                      hintText: 'Search ligands...',
-                      hintStyle: GoogleFonts.inter(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w400,
-                        color: colors.secondary,
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14),
-                        borderSide: BorderSide(color: colors.border),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14),
-                        borderSide: BorderSide(color: colors.accent, width: 1),
-                      ),
-                    ),
-                  ),
-                  if (_selectedIds.isNotEmpty) ...[
-                    const SizedBox(height: 10),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.start,
-                      children: _selectedIds
-                          .map((id) => Padding(
-                                padding: const EdgeInsets.only(right: 10),
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 8, vertical: 4),
-                                  decoration: BoxDecoration(
-                                    color: colors.surface,
-                                    borderRadius: BorderRadius.circular(8),
-                                    border: Border.all(color: colors.border),
-                                  ),
-                                  child: Text(
-                                    id,
-                                    style: GoogleFonts.jetBrainsMono(
-                                      color: colors.textPrimary,
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w400,
-                                    ),
-                                  ),
-                                ),
-                              ))
-                          .toList(),
-                    ),
-                  ],
-                ],
-              ),
+                ),
+                Expanded(
+                  child: _buildListArea(colors),
+                ),
+              ],
             ),
-            Expanded(
-              child: _buildListArea(colors),
-            ),
-          ],
+          ),
         ),
       ),
     );
