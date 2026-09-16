@@ -46,28 +46,18 @@
       window.cpkColors = {
         prop: "elem",
         map: {
-          H: 0xffffff, // White
           C: 0x333333, // Dark Gray / Black
-          N: 0x3050f8, // Blue
-          O: 0xff0d0d, // Red
           F: 0x90e050, // Green
           CL: 0x1ff01f, // Green
-          BR: 0xa62929, // Dark Red
           I: 0x940094, // Dark Purple
           P: 0xff8000, // Orange
-          S: 0xffff30, // Yellow
-          FE: 0xe06633, // Orange/Rust
-          ZN: 0x7d80b0, // Slate Gray
         },
       };
 
       function initViewer() {
         if (viewer) return true;
         try {
-          viewer = $3Dmol.createViewer(document.getElementById("container"), {
-            antialias: true,
-            preserveDrawingBuffer: true,
-          });
+          viewer = $3Dmol.createViewer(document.getElementById("container"), {});
           viewer.setBackgroundColor(0x000000, 0);
           window.viewer = viewer;
           let downX = 0,
@@ -238,8 +228,8 @@
         viewer.resize();
         viewer.zoomTo();
 
-        // const zoomFactor = Math.min(0.85, aspect * 0.9);
-        // viewer.zoom(zoomFactor);
+        const zoomFactor = Math.min(0.85, aspect * 0.9);
+        viewer.zoom(zoomFactor);
         viewer.render();
       }
 
@@ -405,21 +395,9 @@
         }
       }
 
-
-
       window.addEventListener("load", () => {
         initViewer();
         if (viewer) viewer.resize();
-        if (window.__LIGAND_DATA__) {
-          setTimeout(() => window.renderLigand(window.__LIGAND_DATA__), 300);
-        }
-      });
-
-      window.addEventListener("resize", () => {
-        if (viewer) {
-          viewer.resize();
-          viewer.render();
-        }
       });
     </script>
   </body>
